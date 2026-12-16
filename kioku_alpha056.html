@@ -311,7 +311,7 @@ function resolveLinked(k){
 }
 function otherMilkAvailable(){return D.p.horror&&!S.black&&!S.turned&&!S.end&&S.odd>=5&&S.otherMilkPending&&!S.otherMilkDone}
 function requestOtherMilk(){if(!D.p.horror||S.black||S.odd<5||S.otherMilkDone||S.otherMilkPending)return false;S.otherMilkPending=true;return true}
-function otherMilk(){if(!otherMilkAvailable())return;S.otherMilkPending=false;S.otherMilkDone=true;S.turn++;S.energy-=2;S.odd=Math.min(15,S.odd+2);S.peakOdd=Math.max(S.peakOdd||0,S.odd);S.streak=0;S.refusal=false;S.pressure=0;S.last='othermilk';S.lastQ=-1;S.who='赤ちゃん';S.msg='もう一本、哺乳瓶を用意した。\n「そこにおいて。……じぶんでのむから。」\n赤ちゃんは、誰もいない部屋の隅を見ている。';oddRemember('もう一人分のミルク',S.msg);rollActions();afterTurn()}
+function otherMilk(){if(!otherMilkAvailable())return;S.otherMilkPending=false;S.otherMilkDone=true;S.turn++;S.energy-=2;S.odd=Math.min(15,S.odd+2);S.peakOdd=Math.max(S.peakOdd||0,S.odd);S.streak=0;S.refusal=false;S.pressure=0;S.last='othermilk';S.lastQ=-1;S.who='';S.msg='赤ちゃんは、誰もいない部屋の隅を見ている。\n「そこにおいて。……じぶんでのむから。」';oddRemember('もう一人分のミルク',S.msg);rollActions();afterTurn()}
 function careMenu(){return ['milk','diaper','clothes'].map(k=>(S.careUsed||{})[k]||k==='milk'&&S.milk?lockSlot(careLabels[k]+' 済','done'):btn(careLabels[k],"careAct('"+k+"')")).join('')+(otherMilkAvailable()?btn('もう一人分のミルクを用意する','otherMilk()','context odd-context'): '')}
 function tabHasOdd(k){
  if(!D.p.horror||S.black||S.turned||S.end)return false;
