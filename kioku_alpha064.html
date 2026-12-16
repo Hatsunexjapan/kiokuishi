@@ -1,0 +1,519 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>どこからきたの？ α0.6.4</title><style>
+*{box-sizing:border-box}body{margin:0;background:#0c100d;color:#d0d6c3;font:15px/1.75 system-ui,sans-serif}main{max-width:650px;margin:auto;padding:20px 16px 50px}header{display:flex;justify-content:space-between;align-items:center;color:#8d9a81;font-size:11px;letter-spacing:2px}h1,h2,h3{font-weight:500;letter-spacing:.12em}h1{font-size:32px;text-align:center}h2{font-size:21px}small,.muted{color:#8d9a81}button,input,select{font:inherit;color:inherit;background:#20291e;border:1px solid #485341;border-radius:4px;padding:12px}button{cursor:pointer;width:100%;margin:4px 0;min-height:48px}button:hover{background:#34452c}button:disabled{opacity:.35;cursor:default}button.primary{background:#394c30}button.sub{background:transparent;color:#a1ad95}button.danger{border-color:#796368}input,select{width:100%;margin:5px 0 13px}input[type=checkbox]{width:auto;margin-right:8px}label{display:block}.panel{border:1px solid #3c4636;background:#151c14;padding:17px;margin:13px 0;border-radius:6px}.scene{height:220px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#48503b,#121810 75%);border:1px solid #394234;border-radius:5px;display:grid;place-items:center}.scene:after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#0002 3px 4px)}.scene svg{height:100%;max-width:100%}.dialog{white-space:pre-line;min-height:110px;padding:15px;background:#0c120c;border:1px solid #3d4938;margin:10px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}.grid button{margin:0}.bar{background:#30382b;height:8px;margin:3px 0 10px;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:#9cad83;transition:width .3s}.bar.sleep i{background:#8e9dad}.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px}.center{text-align:center}.price{font-size:28px;letter-spacing:.1em}.oldprice{text-decoration:line-through;color:#78806e}.entry{border-bottom:1px solid #35402f;padding:10px 0}.entry b{font-weight:500}.tag{font-size:11px;color:#aab599}.spent .stone{filter:grayscale(1) brightness(.65);opacity:.85}.stone{filter:drop-shadow(0 0 20px #849e5570)}.warning{color:#d0b89b}.ending{padding:35px 10px;text-align:center;white-space:pre-line}.ending h2{font-size:24px}.dark{background:#17151a;border-color:#514755}.foot{font-size:11px;color:#798570;text-align:center;margin-top:25px}#app{min-height:500px}@media(max-width:420px){main{padding:12px 10px 35px}.scene{height:185px}button{font-size:14px;padding:10px}.grid{gap:5px}}
+
+:root{--vhpx:100dvh}html,body{overscroll-behavior:none}main{max-width:480px;padding:8px 12px 14px;transform-origin:top center}body.compact{height:var(--vhpx);overflow:hidden}body.compact #app{min-height:0}body.compact .foot{margin-top:4px;font-size:9px}body.compact main>header{font-size:9px;letter-spacing:1px;height:16px}body.compact h2{margin:8px 0;font-size:18px}body.compact .panel{padding:8px;margin:6px 0}body.compact .dialog{min-height:58px;padding:9px;margin:5px 0;font-size:13px;line-height:1.45}body.compact button{min-height:36px;font-size:13px;padding:6px 8px;margin:2px 0;line-height:1.25}body.compact .scene{height:clamp(88px,calc(var(--vhpx)*.28),190px)}body[data-screen=play] main{padding:3px 8px 2px}body[data-screen=play] main>header,body[data-screen=play] .foot{display:none}.playframe{display:grid;grid-template-rows:42px minmax(56px,1fr) 24px 65px 33px 144px 32px;gap:4px;height:calc(var(--vhpx) - 5px);max-height:720px}.playtop{display:flex;justify-content:space-between;align-items:center;gap:4px}.babyname{display:flex;flex-direction:column;line-height:1.15;overflow:hidden}.babyname b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.babyname small{font-size:9px}.energy{display:flex;align-items:center;gap:4px;flex-shrink:0}.energy svg{width:40px;height:40px}.bubble{position:relative;border:1px solid #526047;background:#20291e;border-radius:5px;padding:3px 7px;line-height:1.25;display:flex;flex-direction:column}.bubble:after{content:'';position:absolute;right:-5px;top:50%;width:7px;height:7px;background:#20291e;border-top:1px solid #526047;border-right:1px solid #526047;transform:rotate(45deg)}.bubble small{font-size:9px}.bubble b{font-size:11px;font-weight:500}body[data-screen=play] .scene{height:100%;min-height:0}.playframe .stats{gap:12px;line-height:1}.playframe .stats small{font-size:10px}.playframe .bar{height:5px;margin:3px 0}.playframe .dialog{height:65px;min-height:0;margin:0;overflow:auto;display:block;font-size:12px;line-height:1.4;padding:6px 8px}.playframe .dialog small{font-size:10px}.tabs,.playfoot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.playframe button{margin:0!important;min-height:0!important;padding:4px 5px!important;line-height:1.2!important;font-size:12px!important;overflow-wrap:anywhere}.tabs button.selected{background:#45573b;border-color:#9cab87;color:#e0e8d4}.choices{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:3px;min-height:0}.choices.actions{grid-template-columns:1fr 1fr}.choices.questions{grid-template-columns:1fr}.playfoot button{font-size:10px!important}.depth2 .infected{border-color:#99837d;color:#b9a29b;background:#282320}.depth3 .infected,.depth4 .infected{border-color:#ad696b;color:#e1b0ad;background:#352223}.depth3 .tainted{color:#bca9a0;border-color:#75615b}.depth4 .tainted{color:#d7a09e;border-color:#8a5558;background:#2d2021}.depth3 .scene{background:radial-gradient(#443a35,#171310)}.depth4 .scene{background:radial-gradient(#403030,#170e10)}@media(max-height:450px){.playframe{grid-template-rows:36px minmax(42px,1fr) 20px 52px 29px 124px 27px;gap:3px}.playframe .dialog{height:52px;font-size:11px}.energy svg{width:32px;height:32px}.playframe button{font-size:11px!important}.playfoot button{font-size:10px!important}}@media(min-height:650px){.playframe{grid-template-rows:48px minmax(100px,1fr) 28px 83px 38px 180px 36px;gap:5px}.playframe .dialog{height:83px;font-size:14px}.playframe button{font-size:14px!important}}
+.choices.questions{grid-template-columns:repeat(2,minmax(0,1fr))}.choices.questions button{font-size:clamp(9px,2.65vw,12px)!important;padding:2px 4px!important}.choices .near-memory{background:#354a30}.choices .close-memory{background:#526b39;border-color:#8b9d64}.choices .previously-known{border-color:#9aa886;color:#dce7ca}.tabs button.linked-tab{background:#432729;border-color:#c17a79;color:#f5c4be;box-shadow:inset 0 0 0 1px #805052}.tabs button.linked-tab.selected{background:#603437;border-color:#e09991;color:#ffe3da}.choices.care button:not(.odd-context):not(.done){background:#20291e;border-color:#485341;color:#d0d6c3}.choices.care .done{background:#20291e;border-color:#485341;color:#8d9a81}.choices.care .odd-context{background:#432729;border-color:#c17a79;color:#f5c4be}.choices .completed{background:#536b39;border-color:#899966;color:#e4edda;opacity:1;cursor:default}.choices .topic{background:#29372a}.choices .locked{opacity:.65;border-style:dashed;color:#87917e}.choices .done{opacity:.65}.choices .context{background:#465c35;border-color:#899966}.choices .context.odd-context{background:#392b29;border-color:#9b7772;color:#d5b0a7}.choices .slot-empty{visibility:hidden;pointer-events:none}.choices .menu-back{background:transparent;color:#a1ad95}.fleeting-shadow{animation:shadowGone .32s linear forwards}@keyframes shadowGone{0%,50%{opacity:.8}100%{opacity:0}}@media(prefers-reduced-motion:reduce){.fleeting-shadow{animation:none;opacity:0}}.stone-wipe{position:absolute;z-index:3;left:5px;bottom:5px;display:flex;gap:5px;align-items:center;border:1px solid #657457;background:rgba(13,19,14,.94);padding:4px 7px 4px 4px;border-radius:5px;max-width:52%;line-height:1.18;pointer-events:none}.stone-wipe svg{flex:none;width:40px;height:40px;max-width:none;opacity:var(--stone-opacity);filter:drop-shadow(0 0 var(--stone-glow) var(--stone-color))}.stone-wipe .stone-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.stone-wipe small{font-size:10px;color:#b2bda7}.stone-wipe b{font-size:11px;font-weight:600;color:var(--stone-color);overflow-wrap:anywhere}.stone-wipe.unsteady svg{animation:stonePulse 2.8s ease-in-out infinite}.stone-wipe.low svg{animation:stonePulse 2.1s ease-in-out infinite}@keyframes stonePulse{0%,100%{opacity:var(--stone-opacity)}37%{opacity:calc(var(--stone-opacity)*.55)}74%{opacity:calc(var(--stone-opacity)*.8)}}@media(max-height:450px){.stone-wipe{left:3px;bottom:3px;padding:2px 4px;gap:3px}.stone-wipe svg{width:29px;height:29px}.stone-wipe small{font-size:8px}.stone-wipe b{font-size:9px}}@media(prefers-reduced-motion:reduce){.stone-wipe svg{animation:none!important}}.playframe .scene:after{z-index:1}.playframe .scene>.stone-wipe{justify-self:start;align-self:end}.closing h2{text-align:center;margin:8px 0 12px}.closing .dialog{margin:8px 0}.closing .scene.sleeping-scene svg{animation:quietBreath 3.2s ease-in-out infinite;transform-origin:50% 95%}@keyframes quietBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.014,1.025)}}@media(prefers-reduced-motion:reduce){.closing .scene.sleeping-scene svg{animation:none}}.completed{background:#27312a!important;border-color:#505b50!important;color:#aeb9aa!important;opacity:.72!important;cursor:default}.memory-progress{font-size:.72rem;text-align:center;color:#a8b6a6;margin:2px 0 3px}.previously-known{border-color:#738779!important;color:#b7c3b0!important}.playframe{grid-template-rows:38px minmax(56px,1fr) 24px 65px 33px 144px 16px 32px}.playframe:has(.choices.actions){grid-template-rows:38px minmax(56px,1fr) 24px 65px 33px minmax(144px,33vh) 16px 32px}.choices.actions{grid-template-rows:none;grid-auto-rows:minmax(36px,auto);align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#69785d #20291e;padding-right:3px}.choices.actions button{min-height:36px!important}.choices.actions button.context{border-color:#a17d75}@media(min-height:650px){.playframe{grid-template-rows:48px minmax(100px,1fr) 28px 83px 38px 180px 16px 36px}.playframe:has(.choices.actions){grid-template-rows:48px minmax(75px,1fr) 28px 83px 38px minmax(180px,33vh) 16px 36px}}@media(max-height:450px){.playframe,.playframe:has(.choices.actions){grid-template-rows:30px minmax(42px,1fr) 20px 52px 29px 124px 14px 27px;gap:3px}}.dream-scene{filter:contrast(.93);box-shadow:inset 0 0 35px #b8a8cb26}.dream-scene svg{opacity:.93}.choices .review-memory{background:#252d26!important;border-color:#485248!important;color:#a5afa2!important;cursor:pointer}.choices .review-memory:active{background:#38433a!important}.choices.questions:not(.care)>:last-child:nth-child(odd){grid-column:1/-1}</style></head><body><main><header><span>HATSUNEX MEMORY PROJECT</span><span>α 0.6.4</span></header><div id="app"></div><div class="foot">© HATSUNEX / 占術を題材にした創作ゲーム</div></main><script>
+'use strict';
+const $=id=>document.getElementById(id), app=$('app'), KEY='hatsunex.kioku.alpha.v4';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yen=n=>n.toLocaleString('ja-JP')+'円', clamp=n=>Math.max(0,Math.min(100,n));
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}function rng(seed){return ()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}function shuffle(a,r=Math.random){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function reduce(n){while(n>9&&![11,22,33].includes(n))n=String(n).split('').reduce((a,b)=>a+ +b,0);return n}function astro(d){let [y,m,day]=d.split('-').map(Number),n=reduce(reduce(y)+reduce(m)+reduce(day)),jd=Date.UTC(y,m-1,day,3)/86400000+2440587.5,T=(jd-2451545)/36525,rad=Math.PI/180,L=280.46646+36000.76983*T+0.0003032*T*T,M=(357.52911+35999.05029*T-0.0001537*T*T)*rad,lon=L+(1.914602-.004817*T)*Math.sin(M)+.019993*Math.sin(2*M)+.000289*Math.sin(3*M),node=125.04452-1934.136261*T+.0020708*T*T+T*T*T/450000;let sign=x=>Math.floor(((x%360+360)%360)/30);return {n,sun:sign(lon),north:sign(node),south:sign(node+180)}}
+const signs=['牡羊','牡牛','双子','蟹','獅子','乙女','天秤','蠍','射手','山羊','水瓶','魚'];
+const themes={1:'開拓',2:'調和',3:'表現',4:'安定',5:'自由',6:'愛情',7:'探究',8:'実現',9:'博愛',11:'直感',22:'構想',33:'慈愛'};
+const signTags=['開拓','安定','表現','愛情','表現','探究','調和','探究','自由','実現','構想','慈愛'];
+// title, era, place clue, home, work, clothing, object, unfinished, theme, tier
+const lives=[
+['山奥の修道院で天文の記録を残していた写本師','中世ヨーロッパ','おやまのうえ。よるはほしがいっぱいだった','つめたい石のおうち。あさにかねがなった','ほんに、ちいさい字をいっぱいかいてた','ちゃいろのながいふく。ひもでむすんでた','ほしのうごきをかいた、おおきなまる','ほんのさいごのページをかけなかった','探究',1],
+['昭和初期のマグロ漁師','昭和初期','うみのむこう。おおきなおふね','いつもゆれるおへや。しおのにおい','あさからおおきなおさかなをつかまえた','あついぬののふく。いつもぬれてた','まぐろ。ぼくよりずっとおおきかった','まってるひとに、おみやげをわたせなかった','自由',0],
+['森の木こりの妻','近世ヨーロッパ','きがいっぱいあるところ','きでできたおうち。まきのにおい','パンをやいて、かえってくるひとをまってた','ながいスカートとまえかけ','おおきな斧。あのひとのだった','もういちど、いっしょにごはんをたべたかった','愛情',0],
+['シルクロードの香辛料商人','中世アジア','すなのみちをずっとすすんだ','ぬのでできたおうちをもちはこんだ','いいにおいのするものをうってた','あたまにぬのをまいてた','シナモンと、ちいさいはかり','うみのむこうまでいけなかった','自由',1],
+['江戸の団子屋の看板娘','江戸時代','ひとがいっぱいのまち','おみせのうらにちいさいおへや','まるいおもちをくしにさしてた','まえかけと、しましまのきもの','あまいおしょうゆのにおい','じぶんのおみせをひらきたかった','愛情',0],
+['江戸の浮世絵師','江戸時代','にぎやかなまち。かわがあった','かみとすみがいっぱいのおへや','ひとのかおや、やまのえをかいた','そでのあるふく。すみでよごれた','きのいたにほった、え','いちばんすきなえをしあげたかった','表現',1],
+['古代の神殿の記録係','古代エジプト','おおきなかわと、あついすな','おおきないしのはしらがあった','とりみたいな字をかいてた','しろいぬのをまいてた','パピルス。かたいはっぱみたいなかみ','まだしらない字をおぼえたかった','探究',1],
+['ジャンヌ・ダルクに付き従った従者','15世紀フランス','いしのまちと、ひろいくさはら','たびのとちゅうでねむった','しろいはたのひとのにもつをはこんだ','かたいくつと、ぶあついふく','ジャンヌ。そうよばれてたひと','あのひとをさいごまでまもりたかった','慈愛',2],
+['宮廷の弦楽器奏者','近世ヨーロッパ','きらきらしたおおきなおしろ','まどがたくさんのおへや','おうさまのまえでおとをならした','そでがふわふわしたふく','ちいさいヴァイオリン','じぶんのきょくをきいてほしかった','表現',2],
+['村の農夫','近世日本','たんぼがずっとつづくところ','わらのやねのおうち','どろのなかでおこめをそだてた','あしにわらをまいてた','たねをいれたふくろ','つぎのはるをみたかった','安定',0],
+['港町の靴職人','19世紀ヨーロッパ','ふねがいっぱいくるまち','ちいさなおみせ。かわのにおい','ひとのくつをぬってた','かわのまえかけ','きのかたちと、ちいさいかなづち','じぶんのくつでたびにでたかった','安定',0],
+['旅回りの人形遣い','江戸時代','いろんなまちをあるいた','にもつといっしょにねむった','おにんぎょうをうごかしてわらわせた','つぎはぎのきもの','いとのついたにんぎょう','もういちど、あのこのわらうかおをみたかった','表現',1],
+['山村の薬草売り','中世ヨーロッパ','はなとくさがいっぱいのやま','かわいたはっぱがつるしてあった','くさをあつめて、こまったひとにわけた','ふかいみどりのふく','にがいはっぱとすりばち','なおせなかったひとにあいたかった','慈愛',0],
+['古代都市の石工','古代地中海','しろいいしがいっぱいのまち','ひなたのちいさいおうち','いしをけずって、たてものをつくった','みじかいぬののふく','おおきなのみと、つめたいいし','つくったもののさいごをみたかった','実現',0],
+['明治の写真館の助手','明治時代','あたらしいものがいっぱいのまち','くらいおへやと、おおきなまど','ひとのかおをうつすおてつだい','しろいシャツとくろいふく','ガラスのしゃしん','じぶんのかぞくのしゃしんをとりたかった','構想',1],
+['砂漠の井戸守','近世アジア','あつくて、すながいっぱい','つちのかべのちいさいおうち','たびびとにおみずをあげた','かおにぬのをまいてた','つめたいみずのつぼ','もういちどあのたびびとにあいたかった','博愛',0],
+['王宮の庭師','近世ヨーロッパ','おしろのそばのおおきなにわ','にわのすみのちいさなこや','はなをうえて、きのかたちをととのえた','どろのついたふく','ぎんいろのはさみ','まださいてないはなをみたかった','調和',2],
+['明治の新聞記者','明治時代','でんしゃとひとがいっぱいのまち','かみがつまったせまいおへや','ひとのはなしをきいて字にした','くろいぼうしとふく','インクのついたノート','ほんとうのことをぜんぶかきたかった','探究',1],
+['古い灯台の番人','19世紀','うみのはじっこ。かぜがつよかった','たかいとうのうえ','よるにおおきなひかりをつけた','あついコート','おおきなレンズ','まちにいるひとにあいにいきたかった','安定',1],
+['村の陶器職人','近世東アジア','つちがいっぱいとれるところ','あついかまのそば','つちをまるくして、おさらをつくった','どろだらけのまえかけ','あおいゆうやく','いちばんきれいなおさらをやきたかった','実現',0],
+['古代の旅する語り部','古代アジア','みちと、たきびがいっぱい','いろんなひとのおうち','むかしのおはなしをみんなにした','ながいぬののふく','ちいさなたいこ','だれもおぼえてないはなしをのこしたかった','表現',1],
+['王族の衣装を縫った仕立て屋','近世ヨーロッパ','きれいなおしろのうら','ぬのがいっぱいのおへや','きらきらしたふくをぬってた','はりをさしたまえかけ','きんいろのいと','じぶんのすきなふくをつくりたかった','構想',2],
+['海辺の貝細工職人','近世日本','しろいすなと、なみのおと','うみがみえるちいさいおうち','かいがらをみがいてかざりにした','うすいきもの','ひかるかいがら','とおくのうみにいきたかった','調和',0],
+['北国の郵便配達人','20世紀初頭','ゆきがいっぱいのまち','だんろのあるおうち','てがみをひとつずつとどけた','あついコートとてぶくろ','あかいかばん','じぶんあてのてがみがほしかった','博愛',0],
+['古代の星を読む航海士','古代地中海','まわりじゅううみだった','きのふねのなか','ほしをみてすすむほうをきめた','かぜでゆれるぬののふく','ほしのかたちをかいたいた','みたことのないしまをみつけたかった','開拓',1],
+['小さな村の教師','19世紀','やまのそばのむら','つくえがいっぱいのおへや','こどもに字をおしえた','ながいそでのふく','しろいチョーク','あのこたちのおおきくなったかおをみたかった','慈愛',0],
+['サーカスの綱渡り芸人','20世紀初頭','おおきなぬののやねのした','くるまみたいなおうち','たかいところのひもをあるいた','きらきらしたふく','ほそいロープ','こわくないところでゆっくりねたかった','自由',1],
+['城の地図を描いた測量士','近世','やまとかわをたくさんあるいた','かみとどうぐのあるおへや','みちのながさをはかってえにした','ながいコート','コンパスとものさし','まだかいていないところにいきたかった','構想',2],
+['古代の織物職人','古代アジア','かわのそばのまち','いとがいっぱいのおうち','いろんな色のいとをあわせた','やわらかいぬののふく','おおきなはたおりき','だいすきなひとにぬのをわたしたかった','調和',0],
+['森を開いた開拓者','19世紀','きがいっぱいで、ひとがすくなかった','じぶんでつくったきのおうち','きって、みちとおうちをつくった','ぶあついふくとくつ','おおきな斧','みんながくらすまちをみたかった','開拓',0]
+];
+const animals=[['大空を渡る渡り鳥','時代不詳','おやまよりもっとたかいところ','きのうえでねむった','したのひとをみながらとんでた','しろくておおきなはねがあった','かぜにのるのがすきだった','もっととおくまでとびたかった','自由',3],['人と暮らした犬','時代不詳','おにわのあるおうち','ひとのあしもとでねむった','かえってくるひとをまってた','ふわふわのけがはえてた','なまえをよばれるのがすきだった','もういちどだっこしてほしかった','愛情',3],['海を巡ったクジラ','時代不詳','みずのなか。とてもひろかった','おうちはなかった','ながいおとでなかまとはなした','おおきなひれがあった','とおくのうたがきこえた','またあのうたをききたかった','調和',3],['樹齢の長い大樹','時代不詳','おなじところにずっといた','つちのなかにあしがあった','ひとがしたでやすんでた','かたいかわと、たくさんのはっぱ','あめのおとがすきだった','つぎのはるをみたかった','安定',3],['記録にない存在','不明','おつきさまがふたつあった','おうちというものはなかった','みんなのかんがえてることがきこえた','からだがあるのはこんどがはじめて','ひかりのいろがことばだった','ひとりのきもちをしりたかった','直感',4]];
+const parentLines={開拓:'まだだれもいってないところにいける',調和:'ひとのきもちをつないでくれる',表現:'おもしろいものをみつけてわらう',安定:'いつもかえれるところをつくる',自由:'しらないせかいをみせてくれる',愛情:'ちいさなものもたいせつにする',探究:'しらないことをいっしょにしらべる',実現:'おもったことをほんとうにする',博愛:'いろんなひとにやさしくする',直感:'ことばにできないものにきづく',構想:'まだないものをつくれる',慈愛:'だれかをそっとまもる'};
+function legacyProfile(p){let a=astro(p.baby),m=p.mom?astro(p.mom):null,f=p.dad?astro(p.dad):null,r=rng(hash(p.baby)),u=r(),tier=u<.65?0:u<.90?1:u<.99?2:u<.998?3:4;let tags=[themes[a.n],signTags[a.sun],signTags[a.south]],pool=(tier>=3?animals:lives).filter(x=>x[9]===tier);let ranked=pool.map(x=>({x,score:tags.filter(t=>t===x[8]).length*3+r()*2.9})).sort((a,b)=>b.score-a.score);let life=ranked[0].x;return {a,m,f,life,tags,look:hash(p.baby+p.name)%5,oldname:['……え、り……あ','……ま……り','……と、ま','……あ、ん','……れ、お'][Math.floor(r()*5)]}}
+function profile(p){let a=astro(p.baby),m=p.mom?astro(p.mom):null,f=p.dad?astro(p.dad):null,r=rng(hash(p.baby)),u=r(),tier=u<.65?0:u<.90?1:u<.99?2:u<.998?3:4;let tags=[themes[a.n],signTags[a.sun],signTags[a.south]],pool=(tier>=3?animals:lives).filter(x=>x[9]===tier);let ranked=pool.map(x=>({x,score:tags.filter(t=>t===x[8]).length*3+r()*2.9})).sort((a,b)=>b.score-a.score);let weights=ranked.map(v=>Math.exp((v.score- ranked[0].score)/3));let pick=r()*weights.reduce((a,b)=>a+b,0),life=ranked[ranked.length-1].x;for(let j=0;j<ranked.length;j++){pick-=weights[j];if(pick<=0){life=ranked[j].x;break;}}return {a,m,f,life,tags,look:hash(p.baby+p.name)%5,oldname:['……え、り……あ','……ま……り','……と、ま','……あ、ん','……れ、お'][Math.floor(r()*5)]}}
+const actionDefs={milk:['ミルクをあげる',35,26,'愛情'],hold:['抱っこする',17,13,'調和'],book:['絵本を読む',16,5,'探究'],star:['星を見せる',14,1,'探究'],window:['窓の外を見せる',12,-19,'自由'],peek:['いないいないばあ',13,-24,'表現'],bell:['鈴を鳴らす',9,-24,'直感'],dance:['踊ってみせる',10,-23,'表現'],blocks:['積み木を見せる',12,-11,'構想'],smile:['笑いかける',12,0,'慈愛'],hand:['手を握る',12,5,'愛情'],song:['鼻歌をうたう',13,9,'表現'],photo:['古い写真を見せる',10,1,'安定'],rain:['雨の音を聞かせる',12,6,'調和'],toy:['ぬいぐるみを見せる',14,-4,'愛情'],stare:['じっと見つめる',-4,0,''],eat:['目の前で食事をする',-5,0,''],mirror:['鏡を見せる',3,-8,'自由'],back:['背中を向ける',-6,0,''],mutter:['小声でつぶやく',-3,1,''],ceiling:['天井を見つめる',-4,0,''],nothing:['何もしない',-1,8,''],name:['自分の名前を名乗る',1,0,'']};
+const weird=['stare','eat','mirror','back','mutter','ceiling','nothing','name'],wake=['window','peek','bell','dance','blocks'];
+const darkQs=[['誰を見ているの？','おへやのすみのひと。ずっとそこにいるよ。'],['その人は何をしているの？','あなたがこっちをむくの、まってる。'],['あの人を知ってるの？','いつもここにいるよ。ひとりのときも。'],['何か聞こえるの？','のどがかわいたって。……そのこにも、ミルクあげて。'],['夜になると来るの？','ひるもいるよ。……みえないの？'],['どうしてそんなことを知ってるの？','いつも、おねんねするとき、となりにいるもん。']];
+const birthLines=['くらかったのに、きゅうにあかるくなったの。','いっぱい、おとがきこえたよ。','それまでと、ちがうせかいになったの。','さむかったけど、あったかくしてもらったよ。','ちがうところから、こえがきこえたの。','びっくりして、いっぱいないちゃった。'];
+function birthMemory(){return D.birthMemory||birthLines[hash('birth|'+D.p.baby)%birthLines.length]}
+function questions(){let {life:l,m,f,a,oldname}=P;let mt=m?parentLines[themes[m.n]]:"いろんなことをおしえてくれる",ft=f?parentLines[themes[f.n]]:"いろんなことをおしえてくれる";let list= [
+['お腹の中にいた時のこと覚えてる？','くらかったけど、こわくなかったよ。ずっとおとがしてた。',0,0],['ママの声は聞こえてた？','きこえてたよ。ママのこえ、ずっときいてた。',0,0],['パパの声も聞こえてた？','うん。わらうこえ、しってたよ。おなかにはいるまえから。',0,0],['生まれた時のこと覚えてる？',birthMemory(),0,0],['お腹の中では何をしてたの？','まってたの。まえのことをすこしずつわすれながら。',1,0,[0]],['お腹に来る前はどこにいたの？',l[2]+'。',1,1,[4]],['前にもママに会ったことがあるの？','かおはちがったけど、おんなじかんじがしたの。',1,2,[5]],['どんなところに住んでいたの？',l[3]+'。',2,1,[5]],['前は何をしていたの？',l[4]+'。',2,1,[5]],['前はどんな姿だったの？',l[5]+'。',2,1,[5]],['どうしてママを選んだの？','ママはね、'+mt+'ひとだったから。いっしょにいたかったの。',2,2,[1]],['どうしてパパを選んだの？','パパはね、'+ft+'ひとだったから。こんどはそばにいたかったの。',2,2,[2]],['何が一番好きだったの？',l[6]+'。',3,1,[8]],['前はどんな時が幸せだった？',pastHappiness(l),3,1,[7]],['前の人生でやり残したことはある？',l[7]+'。',3,1,[8]],['どうして二人のところに来たの？','ママは'+mt+'。パパは'+ft+'。ふたりと、いっしょにやってみたかったの。',3,2,[10,11]],['今度は何をしに生まれてきたの？','こんどはね、'+parentLines[signTags[a.north]]+'ことをおぼえたいの。',3,2,[14]],['生まれる前の世界はどんなところ？','おみずみたいなところ。でもね、いきができたよ。',2,0,[4]],['絵本を見て何か思い出した？','うん。'+l[2]+'。まえにも、こんなふうにみてた。',1,1,[5]]];if(D.p.mode==='self'||!D.p.mom||!D.p.dad){list[1]=['どんな声が好き？','やさしくはなしてくれるこえ。',0,0];list[2]=['どんなとき安心する？','ゆっくりまってくれるとき。',0,0];list[6]=['前にも誰かと会ったことがある？','なつかしいかんじがすること、あるよ。',1,2,[5]];list[10]=['どんなふうに過ごしたい？','すきなことをみつけたいな。',2,2,[1]];list[11]=['どんな人と一緒にいたい？','おはなしをきいてくれるひと。',2,2,[2]];list[15]=['これから何を楽しみにしてる？','まだしらないこと、いっぱいあるね。',3,2,[10,11]];}let journeys={開拓:'じぶんであるいてきたよ。いっぱいさがしたの。',調和:'おともだちとじゅんばんをまってたよ。',表現:'おそらでいろんなかたちをつくってたの。',安定:'まだかなあって、ずっとまってたきがする。',自由:'ながいすべりだいを、くるくるってきたよ。',愛情:'みんなであそんで、ひとりずつばいばいしたの。',探究:'ちいさいまどから、こっちをずっとみてたよ。',実現:'おなまえをよばれるまでまってたよ。',博愛:'ひかりみたいなところにいたよ。',直感:'こころのなかのかみさまと、おはなししてたよ。',構想:'おおきなまるをみんなでつくってたよ。',慈愛:'だれかがずっとそばにいてくれたよ。'};list[17]=['お腹に来る前は何をしてたの？',journeys[P.tags[0]]||journeys.探究,2,0,[4]];return list;}
+let chosenMode='child';let D=null,P=null,S=null,screen='title',shopStage=0,introStep=0,returnScreen='title',saveError=false;
+function load(){try{let raw=localStorage.getItem(KEY);if(raw){D=JSON.parse(raw);P=D.profileVersion===2?profile(D.p):legacyProfile(D.p);S=D.session||null}}catch(e){saveError=true}}load();
+function save(){if(!D)return;D.session=S;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){saveError=true}}
+function btn(t,call,cls=''){return `<button class="${cls}" onclick="${call}">${esc(t)}</button>`}function go(x){screen=x;render()}function nav(x){returnScreen=screen;go(x)}function back(){go(returnScreen)}
+function stone(black=false){return `<svg viewBox="0 0 320 220" class="stone"><defs><linearGradient id="st" x2="1" y2="1"><stop stop-color="${black?'#817784':'#c1d4a0'}"/><stop offset=".45" stop-color="${black?'#302933':'#617c4c'}"/><stop offset="1" stop-color="${black?'#08060a':'#253425'}"/></linearGradient></defs><path d="M115 151L103 81L140 32L186 27L219 77L208 156L165 188L130 174Z" fill="url(#st)" stroke="#8c9580"/><path d="M140 32L151 92L186 27M103 81L151 92L219 77M151 92L165 188M151 92L208 156" stroke="#d2d9c2" opacity=".25" fill="none"/></svg>`}
+function baby(asleep=false){if(S?.turned&&!asleep)return backScene();let m=asleep?85:S?.mood??85,sl=asleep?100:S?.sleep??10,black=S?.black,odd=S?.odd??0,flat=black&&S.asked.length>5,skin=['#c8a38b','#d4b097','#b98e72','#c9a889','#d9b9a1'][P?.look||0],eye=sl>80?1:sl>55?4:9,dx=odd>=5||flat?9:0;return `<svg viewBox="0 0 320 220"><defs><radialGradient id="skin"><stop stop-color="${skin}"/><stop offset="1" stop-color="#8b6859"/></radialGradient></defs><ellipse cx="160" cy="197" rx="105" ry="27" fill="#0c140e"/><path d="M81 220Q81 142 160 144Q239 142 239 220" fill="#b2b8a6"/><ellipse cx="160" cy="103" rx="72" ry="78" fill="url(#skin)"/><ellipse cx="88" cy="112" rx="12" ry="19" fill="${skin}"/><ellipse cx="232" cy="112" rx="12" ry="19" fill="${skin}"/><path d="M101 62Q113 14 160 22Q205 17 222 65Q180 41 158 45Q129 43 101 62" fill="#3c352b"/>${asleep?'<path d="M119 101Q133 111 147 101M173 101Q187 111 201 101" fill="none" stroke="#514038" stroke-width="3" stroke-linecap="round"/>':`<ellipse cx="133" cy="100" rx="15" ry="${eye+2}" fill="#d9c9ae"/><ellipse cx="187" cy="100" rx="15" ry="${eye+2}" fill="#d9c9ae"/><ellipse cx="${133+dx}" cy="100" rx="7" ry="${eye}" fill="#302b26"/><ellipse cx="${187+dx}" cy="100" rx="7" ry="${eye}" fill="#302b26"/>`}<path d="M151 119Q160 128 169 119" fill="none" stroke="#96725f" stroke-width="2"/><path d="${flat?'M145 145L175 145':m<25?'M140 151Q160 125 180 151':sl>80?'M150 144Q160 149 170 144':'M140 141Q160 160 180 141'}" fill="none" stroke="#6d423e" stroke-width="4" stroke-linecap="round"/>${m<25?'<path d="M124 111l-3 13M197 111l4 13" stroke="#9db6ad" stroke-width="3"/>':''}</svg>`}
+function granny(){return `<svg viewBox="0 0 320 220"><path d="M65 180Q82 98 160 93Q238 98 255 180" fill="#544d3f"/><ellipse cx="160" cy="74" rx="44" ry="56" fill="#a0937b"/><path d="M117 81Q94 12 156 12Q226 5 206 85L182 38L137 48Z" fill="#b6b2a0"/><path d="M130 60L150 63M170 63L190 60" stroke="#52483b" stroke-width="4"/><ellipse cx="141" cy="72" rx="4" ry="3" fill="#26241f"/><ellipse cx="179" cy="72" rx="4" ry="3" fill="#26241f"/><path d="M160 71L152 91L166 94M140 110Q160 ${shopStage>=2?129:118} 180 110" stroke="#665442" stroke-width="3" fill="none"/><path d="M135 86L129 99M185 86L191 99" stroke="#786e59"/><path d="M45 164H275L310 205H10Z" fill="#6f624b"/>${[65,100,220,255].map(x=>`<path d="M${x} 191l-8 -13l13 -8l10 11l-6 10Z" fill="#98917b"/>`).join('')}<path d="M143 192L138 175L155 160L174 164L184 179L173 195L155 199Z" fill="${shopStage>=2?'#211e25':'#9caf80'}" stroke="#999182"/></svg>`}
+function scene(x,cls=''){return `<div class="scene ${cls}">${x}</div>`}function dialog(t,who=''){return `<div class="dialog">${who?`<small>${esc(who)}</small><br>`:''}${esc(t)}</div>`}
+const awards={full:['プロの聞き上手','石がなくても、聞こえるのかもしれませんね。'],list:['言い値で買う者','値札は見ないタイプ？'],deal:['買い物上手','老婆にも生活があるんですよ。'],receipt:['領収書ください','何費で落とすつもりですか？'],regular:['お得意様','老婆の生活を支えています。'],million:['石に人生を捧げた者','そのお金で何が買えたでしょう。'],stare:['無言の圧力','赤ちゃんにも気まずいという感情があります。'],eat:['食事中につき','ここはフードコートではありません。'],nothing:['何もしないをした人','そのために石を買ったんですか？'],book:['本の虫','どちらが読み聞かせてもらっているのでしょう。'],sleep:['寝かしつけの天才','今回は寝かせないゲームなんですけどね。'],press:['圧迫面接','赤ちゃんに何を求めているのでしょう。'],bird:['元・飛行物体','今回は歩くところからお願いします。'],alien:['新規入居者','地球へようこそ。']};
+const endings={sleep:'おやすみ',cry:'泣き出した夜',stop:'また明日',empty:'石の沈黙',parents:'あなたを選んだ理由',past:'忘れてきた人生',full:'プロの聞き上手',dark:'もうひとり',owner:'石の持ち主',black:'すべてを知ったあなたへ',quit:'石のいらない日々',business:'営業妨害'};
+function award(k){if(!D.awards.includes(k)){D.awards.push(k);if(S)S.newAwards.push(k)}}
+Object.assign(awards,{chat:['ただのおしゃべり','それが一番、楽しかったのかもしれません。'],visitself:['会いに来てくれた人','今度は、あなたがそばにいてくれました。'],grown:['大きくなったね','あの日のあなたが、今日のあなたに会えました。']});Object.assign(endings,{daily:'なんでもない、特別な夜',self:'小さな私へ'});
+const prices=[100,500,1000,3000,5000,10000,30000,100000,500000,1000000,2000000,5000000];function normalPrice(){return prices[D.visits]??5000000+(D.visits-11)*1000000}
+function register(){let p={mode:chosenMode,horror:$('horror').checked,mom:$('mom').value,dad:$('dad').value,baby:$('baby').value,name:$('name').value.trim()||'あかちゃん',gender:$('gender').value};if(!p.baby||!$('consent').checked){$('err').textContent='生年月日と確認欄を入力してください。';return}if([p.mom,p.dad,p.baby].some(x=>x&&(x<'1900-01-01'||x>'2099-12-31'))){$('err').textContent='対応する生年月日は1900〜2099年です。';return}if(p.gender==='random')p.gender=hash(p.baby+p.name)%2?'男の子':'女の子';D={p,profileVersion:2,menuVersion:14,known:[],darkKnown:[],awards:[],ends:[],visits:0,total:0,intro:false,session:null,last:null,book:false,dailyKnown:[]};P=profile(p);S=null;introStep=0;save();go('intro')}
+const intro=[['おめでとうございます。','赤ちゃんが生まれました。'],['それから半年が過ぎた。','慌ただしい毎日。仕事にも復帰した。'],['駅前の露店','仕事を終え、保育園へ迎えに向かう途中。駅前に、見慣れない露店が出ていた。'],['老婆','「赤ん坊が何を考えているのか、知りたいと思ったことはありませんか？」'],['老婆','「この石を持って話しかけてごらんなさい。何か聞こえるかもしれませんよ。」'],['老婆','「ただし、言葉を聞くたびに光は弱まります。この石が使えるのは一度だけ。また欲しくなったら、ここにお越しください。」']];
+const selfIntro=[['小さなあなたへ','まだ言葉を知らなかった頃の自分に、会えたら。'],['仕事帰り','いつもの道を歩いていた。'],['駅前の露店','駅前に、見慣れない露店が出ていた。'],['老婆','「小さな頃のあなたに、会ってみたいと思ったことはありませんか？」'],['老婆','「この石を枕元に置いて、眠ってください。会いたい頃の自分を、思い浮かべながら……」'],['老婆','「ただし、言葉を聞くたびに光は弱まります。一度きりの夢です。また欲しくなったら、ここにお越しください。」']];
+const selfHome=[['帰宅','言われたとおりに、枕元に石を置いた。'],['眠り','会いたい頃の自分を思い浮かべ、目を閉じる。'],['夢の中','どれくらい眠ったのだろう。どこか懐かしい匂いがする。'],['小さな私','目の前に、小さな赤ちゃんがいた。写真で何度も見たことのある顔。――わたしだ。'],['赤ちゃん','「……あれ？ だれかいるの？」'],['あなた','「わたしの声が聞こえるの？」'],['赤ちゃん','「うん。」\n枕元に置いたはずの石が、夢の中でかすかに光った。']];
+const home=[['帰宅','保育園へ迎えに行き、一緒に家へ帰った。いつもと同じように夜が更け、赤ちゃんは眠りについた。'],['深夜','赤ちゃんが泣いている。ミルクは飲んだばかり。おむつも濡れていない。'],['きおく石','ふと、老婆から買った石を手に取った。'],['あなた','「どうしたの？」'],['赤ちゃん','「……なんだか、おきちゃった。ねむってたら、きゅうにさみしくなったの。」'],['あなた','「今、しゃべった？」'],['赤ちゃん','「うん。」\n手の中の石が、かすかに光っていた。']];
+function nextIntro(){introStep++;if(introStep>=intro.length){buy(false,100,true);return}render()}
+function nextHome(){introStep++;if(introStep>=home.length){D.intro=true;S.dreamPending=false;save();go('play')}else render()}
+function enterPurchasedStone(){if(D.p.mode==='self'){introStep=0;S.dreamPending=true;save();go('home')}else go('play')}
+function buy(black,price,first=false){let previousLikes=S?.likedHistory||D.likedHistory||[];D.visits++;D.total+=price;S={dreamPending:D.p.mode==='self',previousLikes,likedHistory:[],recentLines:[],lastActions:{},refusal:false,pressure:0,careChain:0,black,price,mood:74,sleep:18,energy:100,trust:32,daily:[],dailyCount:0,normalQuestionCount:0,care:0,wakeCount:0,streak:0,odd:0,asked:[],darkAsked:[],newAwards:[],counts:{},milk:false,book:false,last:'',lastQ:-1,msg:'赤ちゃんがこちらを見ている。',who:'',mode:'today',armed:false,turned:false,peakOdd:0,returned:false,offers:[],qoffers:[],turn:0,end:null};if(black)award(price===666666?'list':price===300000?'deal':'receipt');if(D.visits>=10)award('regular');if(D.total>=1000000)award('million');rollActions();save();if(first){introStep=0;go('home')}else go('bought')}
+const dailyLabels=['今日は何が楽しかった？','何をして遊びたい？','どんな音が好き？','どんなところに行きたい？','何をしていると落ち着く？','苦手なことってある？','ママのどんなところが好き？','パパのどんなところが好き？','明日は何をしたい？','大きくなったら何をしたい？','何か伝えたいことはある？','何かしてほしいことはある？','大きくなった私に、何か聞きたいことはある？'];
+const dailyTypes={開拓:['じぶんでできたこと！','あたらしいおもちゃ','カタカタっておと','まだいったことないところ','じぶんでさわれるとき','すぐてつだわれると、もうちょっとやりたくなる'],調和:['いっしょにわらったこと','おててをにぎるあそび','やさしいこえ','みんながいるところ','そばにいてくれるとき','おおきなおとがするとびっくりする'],表現:['おもちゃをおとしたら、おもしろいおとがしたの','おうたやいないいないばあ','たのしいおうた','おとがいっぱいするところ','いっしょにわらうとき','ずっとおなじあそびだとあきちゃう'],安定:['いつものおうた。つぎのおとをしってるもん','いつものおもちゃ','いつものおうた','よくしってるところ','ゆっくりおなじことをするとき','きゅうにかわるとびっくりする'],自由:['おそとにいったこと！','まどのそとをみること','かぜのおと','まだみたことないところ','すきなものをみているとき','ずっとおなじところにいるとあきちゃう'],愛情:['いっしょにだっこしたこと','ぬいぐるみとあそぶこと','やさしいこえ','すきなひとがいるところ','おててをにぎってもらうとき','さみしいときがある'],探究:['えほんのおなじところをなんかいもみたこと。みるたびにちがうものがあるんだよ','えほん、よんでほしいな','あめのおと','おほしさまがみえるところ','じっとなにかをみているとき','いそがされると、もうちょっとみたくなる'],実現:['じぶんでできそうだったこと','つみきをさわること','コトンっておと','ひろいところ','じぶんでできたとき','もうちょっとやりたいのにおわること'],博愛:['みんながわらったこと','どうぶつのえほん','とりのこえ','どうぶつがいるところ','やさしいこえをきくとき','おおきなこえにびっくりする'],直感:['ひかりがゆれたこと','すずのおとをきくこと','ちいさなすずのおと','ひかりがきれいなところ','しずかなおとをきくとき','おとがいっぱいだとびっくりする'],構想:['つみきがかさなったこと','つみきをみること','コトコトっておと','おもしろいものがあるところ','なにかをじっとみるとき','とちゅうでおわるともうすこしやりたい'],慈愛:['みんながにこにこしたこと','ぬいぐるみとあそぶこと','やさしいおうた','あったかいところ','わらいかけてもらうとき','びっくりするおとがにがて']};
+function dailyAnswer(i){let t=dailyTypes[P.tags[0]]||dailyTypes.探究;let alt=dailyTypes[P.tags[1]]||t;let a=[t[0],t[1],alt[2],t[3],t[4],alt[5],P.m?parentLines[themes[P.m.n]]+'ところ。':'やさしくはなすこえ。',P.f?parentLines[themes[P.f.n]]+'ところ。':'いっしょにあそぶこと。',t[1]+'、またしたいな。',parentLines[P.tags[0]]+'ひとになりたい。','いっしょにいるの、たのしいね。',t[1]+'。','いまは、すきなことできてる？ いっぱいわらってる？'];if(D.p.mode==='self'){a[4]='なにもできなくても、そばにいてくれるとき。';a[10]='すきなものを、すきっていってもいい？';a[11]='ちょっとだけ、だっこしてほしいな。'}return a[i]|| (i===13?'おもちゃであそんでるよ。':'いっしょにわらってくれるひと。')}
+function dailyQuestion(i){if(D.p.mode==='self'||(!D.p.mom&&i===6)||(!D.p.dad&&i===7)){if(i===6)return 'どんな声が好き？';if(i===7)return '誰と遊びたい？'}return dailyLabels[i]}
+Object.assign(actionDefs,{love:['大好きだよ、と伝える',11,4,'愛情'],accept:['何もしなくていいよ、と伝える',10,5,'慈愛'],free:['好きなだけ遊ばせる',12,-3,'自由'],hug:['そっと抱きしめる',12,9,'調和'],thanks:['ありがとう、と伝える',10,3,'表現']});
+dailyLabels.push('ひとりの時は何をしてるの？','誰と遊ぶのが好き？');
+const selfActions=['love','accept','free','hug','thanks'];
+function isLiked(k){let t=actionDefs[k][3];return !!t&&(P.tags.includes(t)||(P.tags[0]==='慈愛'&&k==='toy')||(P.tags[0]==='実現'&&k==='blocks')||(P.tags[0]==='開拓'&&['blocks','window'].includes(k))||(P.tags[0]==='博愛'&&k==='book')||(P.tags[0]==='安定'&&k==='song'));}
+function dailyAsk(i){if(!S.black&&(S.streak>=3||S.mood<30||S.sleep>80)){S.turn++;S.msg='「……あう、あう！」';S.who='赤ちゃん';useStone(1);S.wish=preferredAction();S.wishTurn=S.turn;recordRefusal();rollActions();afterTurn();return}S.turn++;S.who='赤ちゃん';S.dailyCount++;if(!S.daily.includes(i))S.daily.push(i);if(!D.dailyKnown.includes(i))D.dailyKnown.push(i);S.msg='「'+dailyAnswer(i)+'」';let repeated=(S.counts['daily'+i]||0)>0;S.counts['daily'+i]=(S.counts['daily'+i]||0)+1;if(!S.black){S.trust=clamp(S.trust+(repeated?1:9));S.mood=clamp(S.mood+(repeated?-4:3));S.sleep=clamp(S.sleep+5);useStone(repeated?3:1);if(S.odd>=5){if(S.odd>=9&&i===0)S.msg='「さっき、あのひととあそんだよ。」';/* Ordinary conversation alone does not restore the normal route. */}}if(i===1||i===11){S.wishTurn=S.turn;S.wish=i===11&&D.p.mode==='self'?'hold':preferredAction();S.msg='「'+wishText(S.wish)+'」'}if(!S.black&&D.p.horror&&[13,14].includes(i)&&!repeated&&!S.odd&&canHint('daily',.14)){S.hintSeen=true;S.odd=2;S.darkStory='visitor';S.msg=i===13?'「おはなししてるよ。」':'「いつもきてくれるひと。」'}S.last='daily';S.lastQ=-1;S.streak=0;S.refusal=false;S.pressure=0;rollActions();afterTurn()}
+// Preferences stay personal; requests reflect the current state and recent interactions.
+const wishThemes={開拓:'blocks',調和:'hand',表現:'song',安定:'song',自由:'window',愛情:'toy',探究:'book',実現:'blocks',博愛:'book',直感:'bell',構想:'blocks',慈愛:'toy'};
+const wishPlay=['hold','book','song','peek','window','toy','hand','blocks','bell'];
+const wishComfort=['hold','hand','toy','book','song'];
+const wishWake=['window','peek','blocks','bell'];
+function preferredAction(reason='play'){
+ if(reason==='play'&&S.odd>=9)return ['mirror','photo','nothing'][S.turn%3];
+ if(reason==='play'&&S.odd>=5)return ['mirror','song','nothing'][S.turn%3];
+ let pool=(reason==='sleep'?wishWake:reason==='mood'?wishComfort:wishPlay).filter(actionAllowed);
+ let recent=(S.wishHistory||[]).slice(-2),fresh=pool.filter(k=>!recent.includes(k));
+ if(fresh.length)pool=fresh;
+ let notRecent=pool.filter(k=>S.lastActions?.[k]==null||S.turn-S.lastActions[k]>3);
+ if(notRecent.length)pool=notRecent;
+ let primary=wishThemes[P.tags[0]],secondary=wishThemes[P.tags[1]];
+ const score=k=>(k===primary?6:0)+(k===secondary?4:0)+(isLiked(k)?3:0)+(S.sleep>=60&&wishWake.includes(k)?5:0)+(S.mood<50&&wishComfort.includes(k)?4:0)+(S.lastActions?.[k]==null?3:Math.min(3,(S.turn-S.lastActions[k])/4))+(hash(D.p.baby+'|'+D.visits+'|'+S.turn+'|'+k)%100)/50;
+ return pool.sort((a,b)=>score(b)-score(a))[0]||'hold';
+}
+function requestWish(reason='play'){
+ let compatible=reason===S.wishReason||['play','tired','trust'].includes(reason)&&['play','tired','trust'].includes(S.wishReason);
+ if(S.wish&&actionAllowed(S.wish)&&compatible)return S.wish;
+ let k=preferredAction(reason);
+ S.wish=k;S.wishReason=reason;S.wishTurn=S.turn;
+ (S.wishHistory||=[]).push(k);S.wishHistory=S.wishHistory.slice(-6);
+ return k;
+}
+function clearWish(){S.wish=null;S.wishReason=null;}
+function alternativeWish(k,spam){
+ if(!S.wish||S.odd>=5||spam||!wishPlay.includes(k))return false;
+ return S.wishReason==='sleep'?wishWake.includes(k):S.wishReason==='mood'?wishComfort.includes(k):true;
+}
+function wishText(k){return ({book:'えほん、よんでほしいな。',blocks:'つみきであそびたいな。',hand:'おてて、にぎってほしいな。',song:'おうた、うたってほしいな。',window:'おそと、みたいな。',toy:'ぬいぐるみ、みたいな。',bell:'すずのおと、ききたいな。',peek:'いないいないばあ、して。',hold:'だっこしてほしいな。',mirror:'かがみ、もういっかいみたいな。',photo:'しゃしん、みたいな。',nothing:'ちょっと、しずかにしてて。'})[k]||'あそびたいな。'}
+function rollActions(){
+ let a=shuffle(wake).slice(0,2),base=['hold',D.p.horror?'stare':'smile',...a];
+ let pool=shuffle(Object.keys(actionDefs).filter(k=>!base.includes(k)&&k!=='back'&&k!=='milk'&&(!selfActions.includes(k)||D.p.mode==='self')&&(D.p.horror||!weird.includes(k))));
+ if(S.armed&&D.p.horror&&!S.black)pool=['back',...pool];
+ else if(S.odd>=5&&D.p.horror&&!S.black)pool=['mirror',...pool.filter(k=>k!=='mirror')];
+ else if(S.turn%3===0)pool=['book',...pool.filter(k=>k!=='book')];
+ if(D.p.mode==='self'&&S.turn%2===1&&!S.armed&&S.odd<5){let k=selfActions[S.turn%selfActions.length];pool=[k,...pool.filter(x=>x!==k)]}
+ if(S.last&&['mirror','photo','nothing'].includes(S.last)&&D.p.horror)pool=[S.last,...pool.filter(k=>k!==S.last)];if(S.wish)pool=[S.wish,...pool.filter(k=>k!==S.wish)];S.offers=[...new Set([...base,...pool.slice(0,3)])];S.qoffers=[];S.todayOffers=null;S.pastOffers=null;
+}
+function available(){let q=questions(),known=new Set([...D.known,...S.asked]),depth=Math.min(3,Math.floor(known.size/2));let eligible=q.map((x,i)=>i).filter(i=>!S.asked.includes(i)&&(S.black||(q[i][2]<=depth&&(q[i][4]||[]).every(k=>known.has(k))&&(i!==18||S.book||D.book))));let linked=eligible.filter(i=>!S.black&&(q[i][4]||[]).includes(S.lastQ));return [...shuffle(linked),...shuffle(eligible.filter(i=>!linked.includes(i)&&!D.known.includes(i))),...shuffle(eligible.filter(i=>!linked.includes(i)&&D.known.includes(i)))].slice(0,8)}
+function recordRefusal(){S.counts.failed=(S.counts.failed||0)+1;if(S.refusal){S.pressure=(S.pressure||0)+1;if(S.pressure>=3)award('press')}else S.pressure=0;S.refusal=true;}
+function freshLine(lines){let recent=S.recentLines||[],pool=lines.filter(x=>!recent.includes(x));return shuffle(pool.length?pool:lines)[0]}
+function wishResponse(k,previous){let lines={toy:['「ねえ、おかおみて！」','赤ちゃんはぬいぐるみに頬を寄せた。'],song:['「うん、そのおうた！」','赤ちゃんは小さく口ずさんだ。'],book:['「わあ、つづきよんで。」','赤ちゃんは絵本を指さした。'],hold:['「あったかいね。」','赤ちゃんは肩に頬を寄せた。'],hand:['「ぎゅー。」','赤ちゃんは指をにぎり返した。'],window:['「あっち、みて！」','赤ちゃんは窓の外を目で追った。'],peek:['「ばあ！」','赤ちゃんは声をあげて笑った。'],blocks:['「ころんってした！」','赤ちゃんは積み木に手を伸ばした。'],bell:['「きこえた！」','赤ちゃんは音のする方を向いた。']};if(lines[k])return freshLine(lines[k]);return freshLine(['「わあ！ うれしい！」','「うん！ それ！」','赤ちゃんは嬉しそうに笑った。']);}
+function careResponse(k,liked,spam,mo,sl,previous){if(spam)return freshLine(['「……あう。」 赤ちゃんは別の方を見た。','赤ちゃんは少し飽きたように手を引っ込めた。','赤ちゃんはあなたの顔を見上げた。']);if(mo<0)return freshLine(['赤ちゃんは少し困った顔をした。','赤ちゃんは小さく眉を寄せた。']);if(k==='milk')return '赤ちゃんは満足そうに息をついた。';if(liked&&previous==null&&(S.previousLikes||[]).includes(k))return '「おぼえててくれたの？」';if(liked&&previous!=null&&S.turn-previous>=4)return freshLine(['「また、やってくれるの？」','赤ちゃんは嬉しそうに手を伸ばした。']);let lines={window:['「あっちもみたい！」','「ひかってるね。」','赤ちゃんは窓の外を目で追った。'],book:['「もうちょっと、みたいな。」','赤ちゃんは絵を指さした。','「これ、すき。」'],song:['「あー、あー♪」','赤ちゃんは歌に合わせて口を動かした。'],hold:['赤ちゃんは肩に頬を寄せた。','「あったかいね。」'],blocks:['赤ちゃんは積み木に手を伸ばした。','「ころんってした！」'],toy:['赤ちゃんはぬいぐるみの顔を覗き込んだ。','「こんにちは。」'],hand:['赤ちゃんは指をぎゅっと握った。','「おてて、おっきいね。」']};return freshLine(liked?(lines[k]||['赤ちゃんは嬉しそうに笑った。','「えへへ。」','赤ちゃんは両手をぱたぱたさせた。']):sl<-10?['赤ちゃんは目をぱちぱちさせた。','赤ちゃんは目を丸くした。']:['赤ちゃんはあなたの様子を見ている。','「あう？」','赤ちゃんは首を少し傾けた。'])}
+function spontaneous(k){S.careChain=(S.careChain||0)+1;if(S.careChain<2||S.trust<45||S.mood<60||S.sleep>80)return;let q=questions(),known=new Set([...D.known,...S.asked]),depth=Math.min(3,Math.floor(known.size/2));let cues={window:[0,5,7,17],song:[1,2,3,4],book:[18,12,13,14],hold:[0,1,2,3,10,11,15],hand:[6,10,11,15],blocks:[8,9,14,16],toy:[6,12,16]};let eligible=q.map((_,i)=>i).filter(i=>!known.has(i)&&q[i][2]<=depth&&(q[i][4]||[]).every(j=>known.has(j))&&(i!==18||S.book||D.book));let i=(cues[k]||[]).find(j=>eligible.includes(j));if(i==null)return;S.careChain=0;addMemory(i);S.msg+='\nふと、赤ちゃんが話し始めた。\n「'+q[i][1]+'」';S.who='赤ちゃん';}
+function darkLine(i){if(i<3&&S.eventDone?.[eventForAction(S.darkStory)||S.darkStory])return [['いつもそこにいるの？','あなたがいないときも、いるよ。'],['その人は何を待っているの？','……ぼくがねむるの、まってる。'],['何か約束したの？','いっしょに、あさまでいるって。']][i];if(i===3&&S.otherMilkDone)return ['何か聞こえるの？','……もう、のんだって。'];let stories={mirror:[['鏡の中の子は誰？','おんなじおかおのこ。'],['何をしているの？','こっちをみてるよ。'],['いつからいるの？','かがみをみせるまえから。']],photo:[['写真の人を知ってるの？','さっきそこにいたよ。'],['その人は何をしているの？','ずっとしゃしんをみてるよ。'],['何か言っていた？','これ、じぶんだって。']],nothing:[['誰と話していたの？','そこにいるひと。'],['何を話していたの？','しずかにしててって。'],['今もいるの？','うん、きいてるよ。']]};return stories[S.darkStory]?.[i]||darkQs[i]}
+function darkNext(){if(!D.p.horror||S.black||S.odd<5)return null;let i=darkQs.findIndex((_,j)=>!S.darkAsked.includes(j+100)&&!D.darkKnown.includes(j));if(i<0)i=darkQs.findIndex((_,j)=>!S.darkAsked.includes(j+100));return i<0?null:100+i}
+function offersFor(tab){let key=tab==='today'?'todayOffers':'pastOffers';if(S[key])return S[key];let dark=darkNext(),a;if(tab==='today'){let pool=dailyLabels.map((_,i)=>i).filter(i=>!S.daily.includes(i)&&((i!==12||D.p.mode==='self'&&S.trust>=75)&&(D.p.horror||i<13)));a=(S.turn===0?[0,1,4,5]:shuffle(pool)).slice(0,4).map(i=>i+200);if(!a.length)a=shuffle([200,201,204,208]).slice(0,4);if(!S.black&&S.turn===0)a=D.p.horror?[200,201,213,214]:[200,201,204,0];}else a=available();if(dark!==null){let n=S.odd>=12?4:S.odd>=9?3:S.odd>=7?2:1;let pool=darkQs.map((_,j)=>100+j).filter(j=>!S.darkAsked.includes(j));pool=[dark,...shuffle(pool.filter(j=>j!==dark))];let ds=pool.slice(0,n);a=shuffle([...a.slice(0,4-ds.length),...ds]);}S[key]=a;return a}
+function setTab(t){S.mode=t;save();render()}
+function openQuestions(){setTab('past')}
+function closeQuestions(){setTab('actions')}
+function addMemory(i){if(!D.known.includes(i)){D.known.push(i);(S.newPastIds||=[]).push(i);}if(!S.asked.includes(i))S.asked.push(i)}
+function act(k){if(S.end||S.turned||!S.offers.includes(k)||k==='milk'&&S.milk)return;let [label,mo,sl,tag]=actionDefs[k],count=S.counts[k]=(S.counts[k]||0)+1,liked=isLiked(k),odd=weird.includes(k);S.turn++;S.who='';if(k==='milk')S.milk=true;if(k==='book'){S.book=true;D.book=true;if(count>=3)award('book')};if(k==='stare'&&count>=3)award('stare');if(k==='eat'&&count>=3)award('eat');if(k==='nothing'&&count>=2)award('nothing');if(S.black){S.msg='赤ちゃんは、ほとんど反応しなかった。';rollActions();save();render();return}let previousAction=S.lastActions?.[k],oldOdd=S.odd,spam=S.last===k,fulfilled=S.wish===k,entry=D.p.horror&&!fulfilled&&!oldOdd&&['mirror','photo','nothing'].includes(k)&&!S.eventDone[eventForAction(k)]&&(count>=2||canHint(k,.28));if(fulfilled){clearWish();mo+=18;liked=true;spam=false;S.trust=clamp(S.trust+12)}else if(alternativeWish(k,spam)){clearWish();}if(entry){S.darkStory=k;mo+=12;spam=false;odd=false} if(D.p.horror&&k==='stare'&&!fulfilled&&!S.odd&&!S.eventDone.visitor){entry=true;S.darkStory='visitor';} if(D.p.horror&&k==='back'&&S.armed){S.armed=false;S.turned=true;S.msg='赤ちゃんに背中を向けた。\n後ろから、楽しそうな笑い声が聞こえる。';S.last=k;save();render();return} if(oldOdd>=5){let strange=['mirror','back','nothing','ceiling','mutter','name'];if(strange.includes(k)){mo+=oldOdd>=9?19:10;sl-=8;liked=true;odd=false}else if(['book','song','toy','peek','window'].includes(k)&&oldOdd>=8){mo-=5;liked=false}}if(spam&&count>=2){mo-=15;sl+=8}if(wake.includes(k)){S.wakeCount++;sl=Math.min(-3,sl+Math.floor((S.wakeCount-1)/3)*5);if(S.wakeCount>5)mo-=Math.min(15,(S.wakeCount-5)*2)}if(liked&&!spam)mo+=5;S.trust=clamp(S.trust+(spam?-6:odd?-5:liked?10:4));if(selfActions.includes(k)||k==='hold')S.care++;S.streak=0;S.refusal=false;S.pressure=0;S.mood=clamp(S.mood+mo);S.sleep=clamp(S.sleep+sl);if(D.p.horror&&oldOdd>=5){let delta=S.grounding?-4:0;S.odd=Math.max(0,Math.min(15,oldOdd+delta));if(S.odd<5){S.odd=0;S.armed=false;if(S.peakOdd>=12){S.returned=true;award('return')}}}else S.odd=S.grounding?0:entry?2:oldOdd;if(entry)S.hintSeen=true;S.peakOdd=Math.max(S.peakOdd||0,S.odd);S.last=k;S.lastQ=-1;S.msg=mo<0?'赤ちゃんは少し困った顔をした。':sl<-10?'赤ちゃんは目をぱちぱちさせた。':liked?'赤ちゃんは嬉しそうに笑った。':k==='milk'?'赤ちゃんは満足そうに息をついた。':'赤ちゃんはあなたの様子を見ている。';if(D.p.horror&&S.odd>=7&&odd)S.msg=['赤ちゃんは、あなたの肩越しに微笑んだ。','赤ちゃんの視線が、ふと天井の隅で止まった。','赤ちゃんは鏡の中ではない何かを見ている。'][S.turn%3];if(k==='stare'&&oldOdd<5&&D.p.horror)S.msg='赤ちゃんは、あなたの顔をじっと見つめ返した。\n……少しだけ、視線がずれている気がする。';if(oldOdd>=5&&S.odd>=5){let responses={mirror:'「あっちのぼくは、わらってないね。」',book:'「そのつぎのページ、よまないで。」',hold:'赤ちゃんは、床の一点を見つめている。',peek:'「もうひとりも、やって。」',song:'「そのおうた、さっきのひとも、うたってたよ。」',window:'「あのひと、おそとにもいるね。」',toy:'「このこは、まだしゃべれないの？」',nothing:'赤ちゃんは、誰かと話しているようだ。',name:'「……どっちの？」',back:'後ろから、楽しそうな笑い声が聞こえた。'};if(responses[k]&&(oldOdd>=8||S.turn%2===0))S.msg=responses[k]}if(S.grounding)S.msg=S.odd===0?'赤ちゃんは、あなたの顔を見て微笑んだ。\n「……あったかいね。」':'名前を呼び、ぎゅっと抱きしめた。\n赤ちゃんはゆっくり、こちらを向いた。';if(entry)S.msg=({mirror:'「あっちのぼく、まだわらってるよ。」',photo:'「このひと、さっきそこにいたよ。」',nothing:'「うん。……うん。わかった。」',stare:'赤ちゃんは、あなたの肩越しを見て笑っている。'})[k];else if(fulfilled)S.msg=wishResponse(k,previousAction);else if(oldOdd<5&&S.odd<5&&k!=='stare')S.msg=careResponse(k,liked,spam,mo,sl,previousAction);(S.lastActions||={})[k]=S.turn;if(liked&&S.odd<5){if(!(S.likedHistory||=[]).includes(k))S.likedHistory.push(k);D.likedHistory=[...new Set([...(D.likedHistory||[]),k])];}if(k==='song'&&!fulfilled)S.voluntarySongCount=(S.voluntarySongCount||0)+1;if(k==='song'&&!fulfilled&&D.p.horror&&!S.black&&!S.odd&&!S.eventDone.visitor&&(S.voluntarySongCount>=2||canHint('song',.25))){S.odd=2;S.hintSeen=true;S.darkStory='visitor';S.msg='「そのおうた、さっきのひとも、うたってたよ。」';S.who='赤ちゃん';}if(k==='book'&&!S.asked.includes(18)&&D.known.includes(5)&&S.mood>=75&&S.trust>=65){addMemory(18);S.msg='絵本をめくると、赤ちゃんがつぶやいた。\n「'+questions()[18][1]+'」';S.who='赤ちゃん'}else if(!entry&&oldOdd<5&&S.odd<5&&!spam&&(liked||fulfilled)){spontaneous(k)}rollActions();afterTurn()}
+function ask(i){if(S.end||S.turned||S.black&&i>=19||!offersFor(S.mode==='today'?'today':'past').includes(i))return;if(i>=300){followAsk(i);return}if(i>=200){dailyAsk(i-200);return}let opening=i<19&&!S.black?beginOrdinaryQuestion():false,q=i>=100?[...darkLine(i-100),2,3]:questions()[i],d=q[2],follow=(q[4]||[]).includes(S.lastQ),abrupt=d>=2&&!follow&&S.lastQ<0,ok=S.black||(i>=100?S.mood>=18&&S.sleep<95&&S.trust>=15&&S.streak<7:!conversationBlock()&&(S.trust>=([30,40,52,64][d]||30)||opening&&d<=1));S.turn++;S.who='赤ちゃん';if(!S.black&&i<19&&!ok&&!conversationBlock()){S.partialPast[i]=(S.partialPast[i]||0)+1;S.msg=S.partialPast[i]===1?'「'+pastFragments[i]+'」':freshLine(['「'+pastFragments[i]+'」','「あとちょっとで、おもいだせそう。」','赤ちゃんは少し考えている。']);useStone(2);S.streak++;S.sleep=clamp(S.sleep+3);S.mood=clamp(S.mood-2);S.refusal=false;S.pressure=0;S.last='question';S.lastQ=-1;rollActions();afterTurn();return;}if(ok){S.refusal=false;S.pressure=0;if(i>=100){let j=i-100;if(!D.darkKnown.includes(j))D.darkKnown.push(j);S.darkAsked.push(i);(D.darkLines||={})[j]=q.slice(0,2);S.odd=Math.min(15,S.odd+2);S.peakOdd=Math.max(S.peakOdd||0,S.odd)}else addMemory(i);S.msg='「'+q[1]+'」';if(i>=100&&D.p.horror&&!S.black&&!S.shadowSeen&&!S.backSeen&&!S.eventDone.visitor&&/こっちをむく|うしろ/.test(q[1]))S.lookBehind=true;if(!S.black){useStone(follow?1:abrupt?5:d>=2?4:2);S.streak++;S.trust=clamp(S.trust-(S.streak>=3?5:2));S.mood=clamp(S.mood-(i>=100?3:5+d*2));S.sleep=clamp(S.sleep+(i>=100?2:4+d));if(S.mood>85&&S.sleep<65&&i===5&&!S.asked.includes(7)){addMemory(7);S.msg+='\n「'+questions()[7][1]+'」'}}}else{refusalResponse(conversationBlock()||'tired');S.trust=clamp(S.trust-3);useStone(i>=100?2:3);S.mood=clamp(S.mood-(i>=100?4:8+d));S.sleep=clamp(S.sleep+4);recordRefusal()};if(ok&&i===103)requestOtherMilk();S.lastQ=ok?i:-1;S.last='question';rollActions();afterTurn()}
+function afterTurn(){(S.recentLines||=[]).push(S.msg);S.recentLines=S.recentLines.slice(-5);save();if(S.black&&new Set(S.asked.filter(i=>i>=0&&i<19)).size>=19){go('blacklast');return}if(!S.black){if(S.asked.length===19)award('full');if(D.known.length===19&&presentCount()===10&&!S.startedAllComplete){finish('full');return;}if(D.known.length===19&&!S.startedComplete&&!S.pastMilestoneShown){S.pastMilestoneShown=true;S.msg+='\n昔の記憶はすべて聞けた。まだ、今のこの子について聞けることがある。';}if(S.odd>=13&&S.darkAsked.length>=6){finish('dark');return}if(S.mood<=0){finish('cry');return}if(S.sleep>=100){if(S.turn<=4)award('sleep');finish('sleep');return}if(S.energy<=0){if(S.lastMemoryTurn===S.turn&&S.msg){S.msg+='\n石から、光が消えた。';}else{S.msg='石から、光が消えた。\n「……あう、あう。」';S.who='';}finish('empty');return}}render()}
+function finish(k){if(!S)return;if(!S.black&&['stop','sleep','empty'].includes(k)){if(D.p.mode==='self'&&S.care>=3&&S.trust>=65){k='self';award('visitself');if(S.daily.includes(12))award('grown')}else if(S.asked.length===0&&S.dailyCount>=3){k='daily';award('chat')}}if(k==='stop'&&S.returned){k='return';award('return')}else if(k==='stop'&&S.odd>=5){award('avoid')}if(k==='stop'){if(D.p.mode!=='self'&&D.p.mom&&D.p.dad&&[10,11,15].every(i=>S.asked.includes(i)))k='parents';else if([5,7,8,9,12,14].every(i=>S.asked.includes(i)))k='past'}if((k==='past'||k==='full')&&P.life[9]===3&&P.life[0].includes('渡り鳥'))award('bird');if((k==='past'||k==='full')&&P.life[9]===4)award('alien');S.end=k;D.last=k;if(!D.ends.includes(k))D.ends.push(k);save();go(S.endingPending?'closing':'result')}
+function lifeReveal(){
+ let ids=validPastIds(D.known);
+ if(lifeIdentified(ids))return `<small>記憶から見えてきた前の人生</small><h3 style="margin:8px 0 4px;font-size:1.35em">${esc(P.life[0])}</h3><p style="margin:0 0 10px">${esc(P.life[1])}</p><small>${ids.length===19?'19の記憶がひとつにつながった。':'前の人生の輪郭が見えてきた。まだ聞ける記憶がある。'}</small>`;
+ let hint=ids.includes(8)?'暮らしや好きだったもの、やり残したことをもう少し聞くと、詳しくわかるかもしれない。':'前は何をしていたのか、もう少し聞くと詳しくわかるかもしれない。';
+ return `<small>前の人生はまだ不明</small><p>${esc(inference(ids))}</p><p>${esc(hint)}</p>`;
+}
+function endingHint(k){
+ if(k!=='full'||!D.p.horror||S.black||D.darkKnown.length||Object.keys(D.oddNotes||{}).length)return '';
+ return '<p style="margin-top:16px;font-size:.9em;opacity:.8">眠りにつく直前、赤ちゃんは部屋の隅に向かって、そっと微笑んだ。</p>';
+}
+
+function validPastIds(ids){return [...new Set((ids||[]).filter(i=>Number.isInteger(i)&&i>=0&&i<19))]}
+function lifeIdentified(ids){return [5,7,8,9,12,14].every(i=>ids.includes(i))}
+function inference(ids){let l=P.life,has=i=>ids.includes(i);if(lifeIdentified(ids))return l[0];if(has(8)&&has(12))return '仕事の記憶：'+l[4]+'／'+l[6];if(has(8))return '仕事の記憶：'+l[4];if(has(5))return '暮らしていた場所：'+l[2];return 'まだ、前の人生を推定できる記憶が足りません。'}
+function shop(){shopStage=0;go('shop')}
+const shopQ=['もう少し良いものあったりしますか？','何か隠しているものがありますよね。','高いですね。','そういえば、こういう路面での商売って、ちゃんと許可取ってるんですか？','じゃあ、領収書っていただけますか？'];
+function haggle(){shopStage++;render()}
+function quit(){if(!D.ends.includes('quit'))D.ends.push('quit');D.last='quit';save();go('quit')}
+function exportSave(){let blob=new Blob([JSON.stringify(D)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kioku-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function resetSave(){if(confirm('このブラウザの記憶とプロフィールをすべて消しますか？')){try{localStorage.removeItem(KEY)}catch(e){}D=P=S=null;go('title')}}
+function render(){let oldActions=screen==='play'?document.querySelector('.choices.actions'):null,oldScroll=oldActions?.scrollTop||0,oldContext=oldActions?.querySelector?.('.odd-context')?.textContent||'';let h='';document.body.dataset.screen=screen;switch(screen){case'title':h=`<div class="center"><h1>どこからきたの？</h1><p>― きおく石 ―</p>${scene(stone())}<p class="muted">あなたがまだ知らない、あなたの子のお話。</p></div>${btn('はじめから',D?"if(confirm('現在のセーブを上書きしますか？'))go('notice')":"go('notice')",'primary')}${D?btn('つづきから',"resume()")+btn('きおく帳',"nav('notebook')")+btn('称号・エンディング',"nav('collection')"):''}${btn('設定',"nav('settings')",'sub')}`;break;
+case'notice':h=`<h2>はじめる前に</h2><div class="panel">この作品は占術を題材にしたフィクションです。前世・性格・親子関係を科学的に判定するものではありません。怪奇・ホラー表現を含みます（オフにできます）。実際の幼少期の記憶や家庭環境を判定せず、心理的な治療を目的としません。ゲーム中の購入は架空の通貨によるもので、実際の支払いは発生しません。</div>${btn('同意して進む',"go('who')",'primary')}${btn('戻る',"go('title')",'sub')}`;break;
+case'who':h=`<div class="center"><h2>あなたは、誰に会いたいですか？</h2><p class="muted">まだ、言葉を知らなかった頃のあの子に。</p></div>${btn('大切なわが子',"chosenMode='child';go('register')")}${btn('小さな頃の自分',"chosenMode='self';go('register')")}${btn('まだ見ぬ誰か',"chosenMode='other';go('register')")}${btn('戻る',"go('notice')",'sub')}`;break;
+case'register':h=`<h2>出生届</h2>${chosenMode==='self'?'<p>小さな頃のあなたと出会う、架空の物語です。実際の記憶を再現するものではありません。</p>':''}<div class="panel"><label>赤ちゃんの名前（ニックネーム）<input id="name" maxlength="24" placeholder="あかちゃん"></label><label>赤ちゃんの生年月日<input id="baby" type="date" min="1900-01-01" max="2099-12-31"></label><label>ママの生年月日（任意）<input id="mom" type="date" min="1900-01-01" max="2099-12-31"></label><label>パパの生年月日（任意）<input id="dad" type="date" min="1900-01-01" max="2099-12-31"></label><label>赤ちゃんの性別<select id="gender"><option value="random">おまかせ</option><option>女の子</option><option>男の子</option></select></label></div><div class="panel muted">入力情報はゲーム内の物語生成と、このブラウザ内のセーブにのみ使用されます。ゲームの運営者や外部サーバーへ送信する機能はありません。実名は不要です。架空の生年月日でも遊べます。共有端末では設定からデータを削除できます。</div><label><input id="horror" type="checkbox" ${chosenMode==='self'?'':'checked'}>怪奇演出を有効にする</label><label><input id="consent" type="checkbox">確認しました</label><p id="err" class="warning"></p>${btn('届け出る','register()','primary')}${btn('戻る',"go('title')",'sub')}`;break;
+case'intro':{let [a,b]=(D.p.mode==='self'?selfIntro:intro)[introStep];h=`<h2>${a}</h2>${scene(introStep<2?baby():granny())}${dialog(b)}${btn(introStep===intro.length-1?'石を買う　100円':'次へ','nextIntro()','primary')}`;break}
+case'home':{let self=D.p.mode==='self',[a,b]=(self?selfHome:home)[introStep];h=`<h2>${a}</h2>${scene(self&&introStep<3?stone():introStep===2?stone():baby(),self&&introStep>=2?'dream-scene':'')}${dialog(b)}${btn(introStep===home.length-1?'もう少し話してみる':'次へ','nextHome()','primary')}`;break}
+case'shop':{let price=normalPrice(),blackPrice=shopStage>=5?100000:shopStage>=4?300000:666666;let greet=D.last==='sleep'?'昨夜は、よく眠っていましたねぇ。':D.last==='dark'?'お部屋に、誰かいらっしゃいましたか？':D.last==='full'?'……たった一つで？ きっと、あの子はあなたに話したかったんでしょうねぇ。':'おやおや。またいらっしゃったんですねぇ。';let lines=[`「${greet} 今日は${yen(price)}になります。」`,'「もう少し良いもの、ですか……？ さあ、どうでしょうねぇ。」','「……仕方ありませんねぇ。こちらは普段、お客様にはお見せしないものなんですが。\nこちらでしたら、何度も足を運んでいただく必要はなくなるかもしれませんねぇ。」','「普段は出していませんからねぇ。それだけの価値があるものですよ。」','「…………。まあ、何度も来ていただいていますからねぇ。少しお安くしましょう。」','「……りょうしゅうしょ？」\n老婆はしばらく黙り込んだ。\n「……10万円で結構です。」'];h=`<small>駅前の露店　来店${D.visits+1}回目</small>${scene(granny())}${dialog(lines[shopStage],'老婆')}${shopStage>=2?`<div class="panel center"><small>黒いきおく石</small>${shopStage>=4?`<div class="oldprice">${yen(shopStage===4?666666:300000)}</div>`:''}<div class="price">${yen(blackPrice)}</div></div>`:''}${btn(shopStage>=2?'黒い石を購入する　'+yen(blackPrice):'普通に石を買う　'+yen(price),`buy(${shopStage>=2},${shopStage>=2?blackPrice:price})`,'primary')}${shopStage<5&&D.visits>=1?btn(shopQ[shopStage],'haggle()'):''}${shopStage>=2?btn('普通の石を買う　'+yen(price),`buy(false,${price})`,'sub'):''}${shopStage===0?btn('もう石は買わない','quit()','sub'):''}`;break}
+case'bought':h=`<h2>${S.black?'黒いきおく石':'きおく石'}を手に入れた。</h2>${scene(stone(S.black))}${dialog(S.black?'「今夜は、ゆっくりお話しできるといいですねぇ。」\n石は、不思議なほど冷たかった。'+(S.price===100000?'\n結局、領収書はもらえなかった。':''):'石は、かすかに温かかった。')}${D.p.mode==='self'?dialog('「枕元に置いて、眠ってください。」'):''}${btn(D.p.mode==='self'?'枕元に置いて眠る':'家に帰る','enterPurchasedStone()','primary')}`;break;
+case'play':{h=playHTML();break}
+case'oldplay':{let q=questions();h=`<header><span>深夜　${esc(D.p.name)}・生後6ヶ月</span><span>石 ${D.visits}個目</span></header>${scene(baby(),S.black?'dark':'')}<div class="stats" ${S.black?'style="display:none"':''}><div><small>ごきげん</small><div class="bar"><i style="width:${S.mood}%"></i></div></div><div><small>${S.sleep>=82?"眠気・もうすぐ眠りそう":"眠気"}</small><div class="bar sleep"><i style="width:${S.sleep}%"></i></div></div></div>${dialog(S.msg,S.who)}${S.mode==='questions'?`<div class="panel"><small>何を聞こう？</small>${S.qoffers.length?S.qoffers.map(i=>btn(i>=200?dailyQuestion(i-200):i>=100?darkQs[i-100][0]:q[i][0],`ask(${i})`)).join(''):'<p class="muted">今は、聞きたいことが思い浮かばない。</p>'}${btn('戻る','closeQuestions()','sub')}</div>`:`<div class="grid">${S.offers.map(k=>k==='milk'&&S.milk?'<button disabled>ミルクをあげた</button>':btn(actionDefs[k][0],`act('${k}')`)).join('')}</div>${btn('お話を聞く','openQuestions()','primary')}`}<div class="grid">${btn('きおく帳',"nav('notebook')",'sub')}${btn('今日はここまで',"voluntaryStop()",'sub')}</div>${btn('タイトルへ（セーブ）',"go('title')",'sub')}`;break}
+case'closing':h=closingHTML();break;
+case'morning':h=`<h2>翌朝</h2>${scene(stone(false),'spent')}${dialog(D.p.mode==='self'?'小さな自分に、おやすみと伝えた。\nふわりと姿が消えて、目が覚めた。\n枕元の石は光を失っていた。':'まだ話せる気がしたけれど、今夜はもう眠ることにした。\n翌朝、きおく石は光を失い、ただの石になっていた。')}${btn('きおくを振り返る','morningResult()','primary')}`;break;
+case'blacklast':h=`<small>すべての記憶が明らかになりました。</small>${scene(baby(),'dark')}${dialog('「……もう、いい？」\n赤ちゃんは、何も話さなくなった。','赤ちゃん')}${btn('笑いかける',"finish('black')")}`;break;
+case'result':{let k=S.end;let texts={now:'この子がどこから来たのか、結局わからなかった。\nでも、何をすると笑うのかは、もう知っている。\n明日も、きっと笑わせてあげられる。',daily:'昔のことは、何もわからなかった。\nでも、明日はもう少し一緒に遊ぼうと思った。',self:'何も聞かなくてもよかった。\nただ、こうしていてあげたかった。\n\nあなたは、愛されていい子だった。\n何かができるようになる前から。\n生まれた、その日から。',sleep:'赤ちゃんは、静かに目を閉じた。',cry:'赤ちゃんは泣き出した。今日はもう、話せそうにない。',stop:'今日はもう、おしまい。',empty:'石から、光が消えた。\n「……あう、あう。」\nもう、赤ちゃんの言葉はわからなかった。',return:'赤ちゃんは、ようやくあなたの顔を見た。\n「……あ、いた。」',parents:'二人のところへ来た理由を、少しだけ知った気がした。',past:'忘れてきた人生の輪郭が、見えてきた。',full:'この子がどこから来たのか、少しずつ見えてきた。\n知らなかった記憶が、ようやくひとつにつながった。',dark:'赤ちゃんは、あなたの後ろに向かって手を振った。\n振り返っても、そこには誰もいなかった。',black:'赤ちゃんは、こちらを見なかった。\n\nこの子のことを、誰よりも知った気がした。\nなのに、なぜだろう。\n少しだけ、遠くなった気がした。'};h=`${dialog(S.msg,S.who)}<div class="ending"><small>ENDING</small><h2>${endings[k]}</h2>${endCauseLabel()}${esc(texts[k]||'')}${endingHint(k)}</div><div class="panel"><small>交わした日常の会話 ${S.dailyCount}回</small><br><small>かつてのこの子（累積）</small><h2>${D.known.length} / 19</h2><small>今回 +${newPast()} ／ 残り ${19-D.known.length}</small><hr>${lifeReveal()}<small>石の購入回数 ${D.visits}回 ／ 累計 ${yen(D.total)}</small></div>${pastSummary()}${presentPanel()}${oddPanel()}${S.newAwards.map(k=>`<div class="panel center"><small>新しい称号を獲得しました</small><h2>${awards[k][0]}</h2><p>${awards[k][1]}</p></div>`).join('')}${btn('もう一度、あの露店へ行く','shop()','primary')}${btn('きおく帳',"nav('notebook')")}${btn('もう石は買わない','quit()','sub')}${btn('タイトルへ',"go('title')",'sub')}`;break}
+case'notebook':{let q=questions();h=`<h2>きおく帳</h2><p>${D.known.length} / 19　残り ${19-D.known.length}</p>${presentPanel()}${['はじまりの記憶','前の人生',D.p.mode==='self'?'これからのこと':'あなたを選んだ理由'].map((n,c)=>`<div class="panel"><h3>${n}</h3>${q.map((x,i)=>x[3]===c?`<div class="entry">${D.known.includes(i)?`<small>${esc(x[0])}</small><br>${esc(memoryText(i,x[1]))}`:'<span class="muted">？？？？？</span>'}</div>`:'').join('')}</div>`).join('')}${oddPanel()}<div class="panel">${lifeReveal()}</div>${btn('戻る','back()')}`;break}
+case'collection':h=`<h2>称号</h2><div class="panel">${Object.entries(awards).map(([k,v])=>`<div class="entry">${D.awards.includes(k)?`<b>${v[0]}</b><br><small>${v[1]}</small>`:'？？？？？'}</div>`).join('')}</div><h2>エンディング</h2><div class="panel">${Object.entries(endings).map(([k,v])=>`<div class="entry">${D.ends.includes(k)?v:'？？？？？'}</div>`).join('')}</div>${btn('戻る','back()')}`;break;
+case'quit':h=`<div class="ending"><small>ENDING</small><h2>石のいらない日々</h2>明日も、きっと泣くだろう。\n何を考えているのか、わからないこともあるだろう。\n\nそれでも、あなたはそばにいる。</div>${btn('タイトルへ',"go('title')")}${btn('やっぱり露店へ行く','shop()','sub')}`;break;
+case'settings':h=`<h2>設定</h2><div class="panel">α0.6.4 ／ セーブはブラウザ内に保存。<p>占術：数秘術（マスターナンバー保持）、太陽星座・平均月の交点（日本時間正午相当の近似計算）。出生時刻・場所は使用しません。境界日は実際の星座と異なる場合があります。九星気学は未実装です。</p><p>前世と親子の物語は創作です。日常会話も実際の好みや過去を判定するものではありません。α0.1・α0.2とは別のセーブです。</p></div>${D?btn('セーブをJSONで書き出す','exportSave()')+btn('セーブデータを消去','resetSave()','danger'):''}${btn('戻る','back()')}`;break;
+}app.innerHTML=h+(saveError?'<p class="warning">この環境ではセーブに失敗しました。画面を閉じると記録が失われる場合があります。</p>':'');fitScreen();let newActions=screen==='play'&&S?.mode==='actions'?document.querySelector('.choices.actions'):null;if(newActions){newActions.scrollTop=oldScroll;if(tabHasOdd('actions')&&(!oldActions||oldContext!==(newActions.querySelector?.('.odd-context')?.textContent||'')))newActions.scrollTop=newActions.scrollHeight;}}
+function resume(){if(!D.intro){if(S){introStep=0;go('home')}else{introStep=0;go('intro')}}else if(S?.endingPending)go('closing');else if(S?.dreamPending&&!S.end){introStep=0;go('home');}else if(S?.end)go('result');else if(S?.morningPending)go('morning');else if(S?.black&&new Set(S.asked.filter(i=>i>=0&&i<19)).size>=19)go('blacklast');else if(S)go('play');else shop()}
+Object.assign(awards,{avoid:['見なかったことにする','今夜は電気をつけて寝ましょう。'],return:['連れ戻した人','どこに行っていたのかは、聞かないことにしましょう。']});Object.assign(endings,{return:'おかえり'});
+function backScene(){return `<svg viewBox="0 0 320 220"><defs><radialGradient id="hall"><stop stop-color="#424538"/><stop offset="1" stop-color="#0b0f0b"/></radialGradient></defs><rect width="320" height="220" fill="url(#hall)"/><path d="M0 0L90 35V190L0 220M320 0L230 35V190L320 220" fill="#242a21"/><rect x="105" y="17" width="110" height="203" fill="#35392e" stroke="#141911" stroke-width="7"/><rect x="117" y="31" width="86" height="83" fill="#2d3228" stroke="#424638"/><circle cx="195" cy="132" r="5" fill="#8c8264"/>${S.shadowFlash?'<g class="fleeting-shadow" fill="#0a0c09"><ellipse cx="205" cy="62" rx="12" ry="16"/><path d="M193 76Q180 90 187 153L192 199H223L217 132Q222 87 215 76Z"/></g>':''}<path d="M0 220L105 190H215L320 220" fill="#23271e"/></svg>`}
+function glanceBehind(){if(!S.lookBehind||S.black||!D.p.horror||S.backSeen||S.eventDone.visitor)return;S.lookBehind=false;S.turned=true;S.shadowFlash=!S.shadowSeen;S.shadowSeen=true;S.backSeen=true;completeEvent('visitor');advanceHorror();oddRemember('背後の影','振り向いた瞬間、何かが見えた気がした。');S.msg='……。';S.who='';S.turn++;save();render();S.shadowFlash=false;save();}
+function turnBack(){if(!S.turned)return;S.turned=false;S.shadowFlash=false;S.backSeen=true;completeEvent('visitor');S.darkStory='visitor';S.odd=Math.max(S.shadowSeen?5:2,S.odd);S.peakOdd=Math.max(S.odd,S.peakOdd||0);S.hintSeen=true;S.msg=S.shadowSeen?'「……みえた？」':'振り返ると、赤ちゃんはあなたの隣を見て笑っていた。';S.mode='today';S.qTopic='root';rollActions();afterTurn()}
+function energyInfo(){let n=S.energy;return S.black?['強い光を放っている',1,'#b9a5d2']:n>70?['淡く輝いている',1,'#bad895']:n>40?['少し光が弱まった',.7,'#a6bc82']:n>15?['光が揺らいでいる',.4,'#b1ad77']:n>0?['今にも消えそうだ',.15,'#c6a982']:['光が消えた',0,'#777c6e']}
+function energyBadge(){let [label,g,c]=energyInfo(),state=!S.black&&S.energy<=15&&S.energy>0?' low':!S.black&&S.energy<=40&&S.energy>15?' unsteady':'';return `<div class="stone-wipe${state}" style="--stone-color:${c};--stone-opacity:${.25+.75*g};--stone-glow:${g*12}px"><svg viewBox="0 0 50 50" aria-hidden="true"><path d="M9 32L6 17L19 5L33 6L44 19L39 37L25 46L13 40Z" fill="${S.black?'#33283f':'#425537'}" stroke="${c}"/><path d="M19 5L22 23L33 6M6 17L22 23L44 19M22 23L25 46" fill="none" stroke="${c}" opacity="${.15+g*.65}"/></svg><div class="stone-copy"><small>${S.black?'黒いきおく石':'きおく石'}</small><b>${label}</b></div></div>`}
+
+function playHTML(){let tab=S.black?'today':['actions','care'].includes(S.mode)?S.mode:'today';if(S.mode!==tab)S.mode=tab;let q=questions(),odd=S.black?0:S.odd,level=odd>=12?4:odd>=9?3:odd>=7?2:odd>=5?1:0;let items=tab==='care'?careMenu():tab==='actions'?actionMenu():questionMenu();return `<div class="playframe depth${level}"><div class="playtop"><div class="babyname"><small>${D.p.mode==='self'?'夢の中':'深夜・寝室'}</small><b>${esc(D.p.name)}</b><small>生後6ヶ月</small></div></div>${scene(baby()+energyBadge(),S.black?'dark':'')}<div class="stats" ${S.black?'style="visibility:hidden"':''}><div><small>ごきげん</small><div class="bar"><i style="width:${S.mood}%"></i></div></div><div><small>${S.sleep>=82?"眠気・もうすぐ眠りそう":"眠気"}</small><div class="bar sleep"><i style="width:${S.sleep}%"></i></div></div></div>${reviewMessage?dialog(reviewMessage):dialog(S.msg,S.who)}<div class="tabs">${(S.black?[['today','おはなし']]:[['actions','ふれあう'],['today','おはなし'],['care','お世話する']]).map(([k,t])=>btn(t,`setTab('${k}')`,(tab===k?'selected':'')+(tabHasOdd(k)?' linked-tab':''))).join('')}</div><div class="choices ${tab==='actions'?'actions':tab==='care'?'questions care':'questions'}">${S.turned?btn('振り返る','turnBack()','primary'):S.black&&S.asked.length>=19?btn('笑いかける',"finish('black')"):items||'<small>今は、ほかに聞きたいことが思い浮かばない。</small>'}</div><div class="memory-progress">${S.black?'過去 '+S.asked.length+'/19':'過去 '+D.known.length+'/19　・　今のこの子 '+presentCount()+'/10'}</div><div class="playfoot">${btn('きおく帳',"nav('notebook')",'sub')}${btn('今日はここまで',"voluntaryStop()",'sub')}${btn('タイトル',"go('title')",'sub')}</div></div>`}
+function fitScreen(){let main=document.querySelector('main'),v=window.visualViewport;let height=Math.floor(v?.height||window.innerHeight);document.documentElement.style.setProperty('--vhpx',height+'px');let compact=['play','shop','bought','intro','home','blacklast','morning','closing','title','who','notice','quit'].includes(screen);document.body.classList.toggle('compact',compact);main.style.transform='';main.style.width='';if(compact&&main.scrollHeight>height){let scale=Math.min(1,height/main.scrollHeight);main.style.transform=`scale(${scale})`;}}
+window.addEventListener('resize',fitScreen);window.visualViewport?.addEventListener('resize',fitScreen);
+// alpha 0.5.1: preserve existing save key and migrate lazily.
+const careLabels={milk:'ミルクをあげる',diaper:'おむつを替える',clothes:'お着替えをする'};
+const presentNames=['性格','好きな遊び','苦手な遊び','好きな音','好きな景色','好きな色','好きな絵本','好きな食べ物（これから）','苦手なもの','安心する方法','甘え方','好きな声・ママの好きなところ','好きな相手・パパの好きなところ','明日したいこと','大きくなったらしたいこと'];
+const newDaily=[['どんな色が好き？',()=>favoriteColor()+'がすき。',5],['どんな絵本が好き？',()=>P.tags.includes('博愛')?'どうぶつのえほん。':'えがいっぱいのえほん。',6],['大きくなったら何を食べたい？',()=>['りんご','おいも','ばなな'][hash(D.p.baby)%3]+'、たべてみたいな。',7],['どんな遊びが苦手？',()=>dailyAnswer(5),2],['どんな景色が好き？',()=>dailyAnswer(3),4],['甘えたいとき、どうするの？',()=> 'おててをのばすよ。',10],['どんなことが好きな子なの？',()=>personalityAnswer(),0]];
+const personalityLines={開拓:'はじめてのこと、じぶんでやってみたいの。',調和:'みんながにこにこしてると、うれしいの。',表現:'おもしろいこと、みつけたらみせたいな。',安定:'いつもとおなじだと、ほっとするの。',自由:'いろんなところをみてみたいな。',愛情:'すきなひとのそばにいたいの。',探究:'なんでかなって、ずっとかんがえちゃう。',実現:'できるまで、もういっかいっておもうの。',博愛:'だれかといっしょにうれしくなりたいな。',直感:'ちいさなひかりやおとが、きになるの。',構想:'いろんなものをならべてみるのがすき。',慈愛:'みんながあんしんしてると、ぼくもうれしい。'};
+function personalityAnswer(){return personalityLines[P.tags[0]]||personalityLines.探究;}
+const originalDailyAnswer=dailyAnswer,originalDailyQuestion=dailyQuestion;
+dailyAnswer=function(i){return i>=15?newDaily[i-15]?.[1]()||'……あう。':originalDailyAnswer(i)};
+dailyQuestion=function(i){return i>=15?newDaily[i-15]?.[0]||'おはなしする':originalDailyQuestion(i)};
+newDaily.forEach(x=>dailyLabels.push(x[0]));
+const dailyMap={0:0,1:1,2:3,3:4,4:9,5:8,6:11,7:12,8:13,9:14,11:1,15:5,16:6,17:7,18:2,19:4,20:10,21:0};
+function init051(){if(!D)return;if(!D.present){D.present={};for(const i of D.dailyKnown||[]){if(dailyMap[i]!=null&&![1,11,13,14].includes(i))D.present[dailyMap[i]]=dailyAnswer(i);}}D.oddNotes||={};if(S){S.careUsed||={};S.newPastIds||=[];S.newPresent||=[];S.newOdd||=[];if(S.milk)S.careUsed.milk=true;} }
+function learnPresent(id,value){init051();if(id==null||!value||D.present[id]!=null)return;D.present[id]=value;(S.newPresent||=[]).push(id);if(Object.keys(D.present).length===15)award('understand');}
+Object.assign(awards,{understand:['いちばんの理解者','言葉がなくても、わかることがある。']});
+Object.assign(endings,{now:'今のあなたが好き'});
+function newPast(){return S.newPastIds?.length||0}
+function presentPanel(){init051();return `<div class="panel"><h3>今のこの子　${Object.keys(D.present).length}/15</h3><small>今回 +${S?.newPresent?.length||0}</small>${presentNames.map((n,i)=>`<div class="entry"><small>${esc(n)}</small><br>${D.present[i]!=null?esc(D.present[i]):'？？？？？'}</div>`).join('')}</div>`}
+function pastSummary(){return `<div class="panel"><h3>かつてのこの子</h3>${questions().map((q,i)=>D.known.includes(i)?`<div class="entry"><small>${esc(q[0])}${S.newPastIds?.includes(i)?' ・ NEW':''}</small><br>${esc(memoryText(i,q[1]))}</div>`:'').join('')||'<p>まだ、昔の記憶はありません。</p>'}</div>`}
+function oddPanel(){init051();if(!D.p.horror||(!Object.keys(D.oddNotes).length&&!D.darkKnown.length))return '';return `<div class="panel dark"><h3>奇妙な記憶　${Object.keys(D.oddNotes).length+D.darkKnown.length}/？？</h3>${Object.entries(D.oddNotes).map(([k,v])=>`<div class="entry"><small>${esc(k)}</small><br>${esc(v)}</div>`).join('')}${D.darkKnown.map(i=>`<div class="entry">${esc((D.darkLines?.[i]||darkQs[i])[1])}</div>`).join('')}</div>`}
+const followDefs=[['さっきの人って、誰？','おなまえは、しらないよ。いつもきてくれるの。','さっきの人',1],['いつから来てるの？','ずっといるよ。ここにおひるねしにきたときも。','さっきの人',2],['今もここにいるの？','うん。……うしろにいるよ。','さっきの人',null],['鏡の中の子は誰？','おんなじおかおのこ。','鏡の中の子',4],['今も笑っているの？','……こっちがわらっても、わらわないね。','鏡の中の子',null],['写真の人って誰？','さっき、そこにいたひと。','写真の人',6],['何をしていたの？','ずっとしゃしんをみてたよ。','写真の人',null],['誰とお話ししてたの？','そこにいるひと。','誰かとの会話',2],['どうしてめくらないの？','……つぎのページに、いるから。','絵本',null],['前って、いつのこと？',null,null,null]];
+function oddRemember(name,line){init051();if(!D.oddNotes[name])S.newOdd.push(name);D.oddNotes[name]=line;}
+function followAsk(i){let f=followDefs[i-300];if(!f)return;S.turn++;S.who='赤ちゃん';if(!S.black&&(S.mood<10||S.sleep>=98)){S.msg='「……いまは、おはなししたくない。」';useStone(1);recordRefusal();rollActions();afterTurn();return;}S.msg='「'+(f[1]||questions()[5][1])+'」';S.pendingFollow=f[3]==null?null:300+f[3];if(D.p.horror&&!S.black){if(i===302&&!S.backSeen&&!S.eventDone.visitor)S.lookBehind=true;else if(i===302){S.msg='「……まだ、そこにいるよ。」';completeEvent('visitor');}else if(i===304)S.linkedAction='mirror';else if(i===306)S.linkedAction='photo';else if(i===308)S.linkedAction='book';}if(f[2]){advanceHorror();S.peakOdd=Math.max(S.peakOdd||0,S.odd);oddRemember(f[2],S.msg);(D.followSeen||={})[i]=true;}else {addMemory(5);(D.followSeen||={})[i]=true;}useStone(1);S.sleep=clamp(S.sleep+3);S.mood=clamp(S.mood-2);S.refusal=false;S.pressure=0;S.last='follow';S.lastQ=-1;rollActions();afterTurn();}
+function seenQuestion(i){return i>=300?!!D.followSeen?.[i]:i>=200?D.dailyKnown.includes(i-200):i>=100?D.darkKnown.includes(i-100):D.known.includes(i)}
+const oldOffers=offersFor;
+offersFor=function(tab){init051();if(S.black)return S.mixedOffers||(S.mixedOffers=available());if(S.mixedOffers)return S.mixedOffers;let past=available(),daily=dailyLabels.map((_,i)=>i).filter(i=>(i!==12||D.p.mode==='self'&&S.trust>=75)&&(D.p.horror||![13,14].includes(i))).map(i=>200+i);daily=[...shuffle(daily.filter(i=>!seenQuestion(i))),...shuffle(daily.filter(seenQuestion))];let follow=S.pendingFollow!=null?[S.pendingFollow]:[];let natural=past.filter(i=>(questions()[i][4]||[]).includes(S.lastQ));past=[...natural,...past.filter(i=>!natural.includes(i))];let darkCount=S.odd>=12?8:S.odd>=9?6:S.odd>=7?4:S.odd>=5?2:0;let ds=D.p.horror?shuffle(darkQs.map((_,i)=>i+100).filter(i=>!S.darkAsked.includes(i))):[];ds=[...ds.filter(i=>!seenQuestion(i)),...ds.filter(seenQuestion)];let n=Math.max(0,darkCount-(follow[0]>=300&&follow[0]!==309?1:0));let normals=[];for(let j=0;j<Math.max(past.length,daily.length);j++){if(past[j]!=null)normals.push(past[j]);if(daily[j]!=null)normals.push(daily[j]);}let all=[...follow,...ds.slice(0,n),...normals].filter((x,i,a)=>a.indexOf(x)===i).slice(0,8);return S.mixedOffers=shuffle(all)};
+const oldRoll=rollActions;rollActions=function(){oldRoll();S.mixedOffers=null;S.offers=S.offers.filter(k=>k!=='milk');if(S.lookBehind&&D.p.horror&&!S.black&&!S.offers.includes('back'))S.offers=[...S.offers.slice(0,6),'back'];};
+const oldBuy=buy;buy=function(...args){oldBuy(...args);init051();save();};
+const oldDaily=dailyAsk;dailyAsk=function(i){init051();let before=S.dailyCount;oldDaily(i);if(S.dailyCount>before&&!S.black&&S.odd<5){learnPresent(dailyMap[i],S.msg.replace(/[「」]/g,''));save();render();}};
+const oldAfter=afterTurn;afterTurn=function(){init051();if(!S.black){let msg=S.msg||'',k=S.last;let rules=[[/さっきのひとも.*うたって/,300,'さっきの人'],[/あっちのぼく/,303,'鏡の中の子'],[/このひと、さっきそこ/,305,'写真の人'],[/おはなししてるよ|いつもきてくれるひと|誰かと話して/,307,'誰かとの会話'],[/つぎのページ、よまないで/,308,'絵本'],[/隣を見て笑っていた|肩越しを見て笑っている/,300,'さっきの人'],[/うん。……うん。わかった/,307,'誰かとの会話']];if(D.p.horror&&S.odd>=1&&k!=='follow'&&(!S.pendingFollow||S.pendingFollow===309)){let f=rules.find(r=>r[0].test(msg));if(f){S.pendingFollow=f[1];S.armed=false;oddRemember(f[2],msg);}}if(S.odd===0){if(S.pendingFollow!==309)S.pendingFollow=null;S.linkedAction=null;S.lookBehind=false;}if(S.pendingFollow===309&&S.pastFollowTurn!==S.turn)S.pendingFollow=null;if(S.odd===0&&msg.includes(questions()[4][1])&&!D.known.includes(5)){S.pendingFollow=309;S.pastFollowTurn=S.turn;}if(S.odd===0&&k&&actionDefs[k]&&S.lastActions?.[k]===S.turn){if(isLiked(k)&&S.mood>=65){learnPresent(1,actionDefs[k][0]);if(k==='book')learnPresent(6,'絵がいっぱいの絵本');if(k==='window')learnPresent(4,dailyAnswer(3));if(k==='song')learnPresent(3,dailyAnswer(2));if(k==='hold'||k==='hand')learnPresent(9,dailyAnswer(4));}}}S.mixedOffers=null;oldAfter();};
+function careAct(k){init051();if(S.end||S.black||S.turned||S.careUsed[k]||!careLabels[k])return;S.careUsed[k]=true;if(S.wish&&S.odd<5&&(S.wishReason!=='sleep'||k!=='milk'))clearWish();if(k==='milk')S.milk=true;S.turn++;S.care++;S.streak=0;S.refusal=false;S.pressure=0;S.mood=clamp(S.mood+({milk:45,diaper:38,clothes:32}[k]));S.sleep=clamp(S.sleep+({milk:15,diaper:-18,clothes:-30}[k]));S.trust=clamp(S.trust+24);S.last=k;S.lastQ=-1;S.who='';S.msg={milk:'赤ちゃんは満足そうに息をついた。',diaper:'「きもちいい！」 赤ちゃんは足をぱたぱたさせた。',clothes:'「さっぱりしたね！」 赤ちゃんは目を輝かせた。'}[k];if(S.odd===0&&S.mood>=80&&k==='milk')learnPresent(9,'ミルクを飲むと落ち着く');if(k==='milk'&&S.odd>=5&&!S.pendingFollow&&!S.lookBehind&&!S.linkedAction&&requestOtherMilk())S.msg+='\n「そのこにも、ミルクあげて。」';rollActions();afterTurn();}
+const oldFinish=finish;finish=function(k){init051();if(!S.black&&['stop','sleep','empty','cry'].includes(k)&&D.known.length===19&&(!S.startedComplete||S.asked.length===19))k='full';if(!S.black&&['stop','sleep','empty'].includes(k)&&D.known.length===0&&Object.keys(D.present).length===15){k='now';}oldFinish(k);};
+// Save initialization is performed after the current version's functions are defined.
+
+// α0.6.4 — deterministic menus; only responses and encounters vary.
+function pastHappiness(l){
+ const lines={開拓:'まだしらないところに、いけたとき。',調和:'だれかと、いっしょに何かをつくってたとき。',表現:'みんなが、わらってくれたとき。',安定:'いつものところに、かえれたとき。',自由:'すきなところまで、いけたとき。',愛情:'だいすきなひとが、そばにいたとき。',探究:'しらなかったことが、わかったとき。',実現:'じぶんでつくったものが、できあがったとき。',博愛:'だれかが、うれしそうだったとき。',直感:'ことばがなくても、つたわったとき。',構想:'あたまのなかのものが、ほんとうになったとき。',慈愛:'たいせつなひとが、あんしんしてたとき。'};
+ return lines[l[8]]||'しずかに、すごせたとき。';
+}
+function favoriteColor(){
+ if(D.present?.[5]){let m=D.present[5].match(/^(.+?)がすき/);if(m)return m[1];}
+ const palettes={開拓:['あか','オレンジ','きいろ'],調和:['みずいろ','みどり','しろ'],表現:['ピンク','オレンジ','きいろ'],安定:['ちゃいろ','みどり','しろ'],自由:['みずいろ','あお','きいろ'],愛情:['ピンク','しろ','あか'],探究:['むらさき','あお','くろ'],実現:['あか','ちゃいろ','オレンジ'],博愛:['みどり','みずいろ','しろ'],直感:['むらさき','みずいろ','くろ'],構想:['きいろ','むらさき','ちゃいろ'],慈愛:['ピンク','みどり','しろ']};
+ const r=rng(hash('color|'+D.p.baby)),all=['あか','オレンジ','きいろ','みどり','みずいろ','あお','むらさき','ピンク','しろ','ちゃいろ','くろ'];
+ const pool=r()<.68?(palettes[P.tags[0]]||all):all;return pool[Math.floor(r()*pool.length)];
+}
+function canHint(tag,chance){return D.p.horror&&!S.black&&!S.hintSeen&&S.turn>=4&&rng(hash(D.p.baby+'|'+D.visits+'|'+tag))()<chance;}
+// α0.6.4: flat direct-action slots; depth belongs to the conversation, not navigation.
+const presentIds=[0,1,3,5,4,7,8,9,10,14];
+const presentTitle={0:'性格',1:'好きな遊び',3:'好きな音',5:'好きな色',4:'好きな景色',7:'好きな食べ物（これから）',8:'苦手なもの',9:'安心すること',10:'甘え方',14:'将来の夢'};
+const presentMap={1:1,2:3,3:4,4:9,5:8,9:14,11:1,15:5,16:1,17:7,18:8,19:4,20:10,21:0};
+const init053=init051;
+init051=function(){
+ if(!D)return;
+ D.known=validPastIds(D.known);if(S){S.asked=validPastIds(S.asked);S.newPastIds=validPastIds(S.newPastIds);S.normalQuestionCount??=(S.dailyCount||0)+S.asked.length+(S.counts?.failed||0);if(S.pendingFollow===309&&S.pastFollowTurn==null){if((S.msg||'').includes(questions()[4][1]))S.pastFollowTurn=S.turn;else S.pendingFollow=null;}}
+ init053();
+ if(D.presentVersion!==4){
+   if(D.present[1]==null&&D.present[6]!=null)D.present[1]=D.present[6];
+   if(D.present[8]==null&&D.present[2]!=null)D.present[8]=D.present[2];
+   D.presentVersion=4;if(presentCount()===10&&!D.awards.includes('understand'))award('understand');
+ }
+ if(S){S.newPresent=(S.newPresent||[]).filter(i=>presentIds.includes(i));S.dailyAttempts||={};S.actionTurns||=0;S.startedComplete??=(D.known.length===19&&!S.newPastIds.length);S.startedAllComplete??=(S.startedComplete&&presentCount()-S.newPresent.length===10);S.startKnown??=D.known.filter(i=>!S.newPastIds.includes(i));S.startDaily??=D.dailyKnown.filter(i=>!S.daily.includes(i));S.startFollow??=Object.keys(D.followSeen||{}).map(Number);S.startDark??=D.darkKnown.filter(i=>!S.darkAsked.includes(i+100));S.partialPast||={};S.wishHistory??=S.wish?[S.wish]:[];if(S.wish&&!S.wishReason)S.wishReason='play';S.eventDone||={};if(S.shadowSeen){S.eventDone.visitor=true;S.backSeen=true;S.lookBehind=false;}if(S.otherMilkDone)S.eventDone.milk=true;if(S.linkedAction&&S.eventDone[S.linkedAction])S.linkedAction=null;if(S.pendingFollow!=null&&S.pendingFollow!==309&&S.eventDone[eventFor(S.pendingFollow)])S.pendingFollow=null;if(S.armed&&!S.turned&&!S.odd&&!S.eventDone.visitor){S.armed=false;S.odd=2;S.hintSeen=true;S.pendingFollow=300;S.darkStory="visitor";}D.eventsSeen||={};}
+};
+function presentCount(){return presentIds.filter(i=>D.present?.[i]!=null).length}
+learnPresent=function(id,value){
+ init051();if(!presentIds.includes(id)||!value||D.present[id]!=null)return;
+ D.present[id]=value;if(S)(S.newPresent||=[]).push(id);
+ if(presentCount()===10)award('understand');
+};
+presentPanel=function(){
+ init051();return `<div class="panel"><h3>今のこの子　${presentCount()}/10</h3><small>今回 +${S?.newPresent?.length||0}</small>${presentIds.map(i=>`<div class="entry"><small>${esc(presentTitle[i])}</small><br>${D.present[i]!=null?esc(D.present[i]):'？？？？？'}</div>`).join('')}</div>`;
+};
+const pastLanes=[[0,4,17],[1,10],[2,11,15],[3,5,7,9,13],[6,8,12,14,16,18]];
+const dailyLanes=[[200,221,209,220,208,210,212],[201,202,215,219,217,216,203],[204,205,213,214,211,218,206,207]];
+function emptySlot(){return '<span class="slot-empty" aria-hidden="true"></span>'}
+function lockSlot(label,cls='locked'){return '<button disabled class="'+cls+'">'+esc(label)+'</button>'}
+function knownForUnlock(){return new Set([...D.known,...S.asked])}
+function pastOpen(i){let q=questions()[i],known=knownForUnlock();return S.black||((q[4]||[]).every(k=>known.has(k))&&(i!==18||S.book||D.book))}
+function questionAllowed(i){
+ if(i>=300)return !S.black&&S.pendingFollow===i&&(i===309?S.pastFollowTurn===S.turn&&!D.known.includes(5)&&S.odd===0:D.p.horror&&S.odd>0);
+ if(i>=200)return !S.black&&(i!==212||D.p.mode==='self'&&S.trust>=65)&&(D.p.horror||![213,214].includes(i));
+ if(i>=100)return !S.black&&D.p.horror&&S.odd>=5&&i===nextDarkQuestion();
+ return i>=0&&i<19&&pastOpen(i)&&(!S.asked.includes(i)||i===13&&D.legacyNameMemory);
+}
+function nextDarkQuestion(){for(let i=100;i<106;i++)if(!S.darkAsked.includes(i))return i;return null}
+function contextAvailable(){return S.pendingFollow!=null&&questionAllowed(S.pendingFollow)||S.odd>=5&&D.p.horror&&!S.black&&nextDarkQuestion()!=null}
+function pastSlot(lane){
+ let known=knownForUnlock(),started=lane.every(i=>S.startKnown.includes(i))&&!(lane.includes(13)&&D.legacyNameMemory);
+ let uncollected=lane.filter(i=>!known.has(i)||i===13&&D.legacyNameMemory);
+ let pending=S.black||started&&S.startedAllComplete?lane.filter(i=>!S.asked.includes(i)):uncollected;
+ // Once the new memories in the lane are complete, keep the final check visible.
+ let i=pending.find(questionAllowed);
+ if(i!=null)return {i,stage:lane.indexOf(i),terminal:false};
+ if(pending.length===1&&pending[0]===18&&!pastOpen(18))return {i:null,stage:0,terminal:false,book:true};
+ let last=lane.filter(j=>known.has(j)&&!(j===13&&D.legacyNameMemory)).at(-1);
+ if(last!=null&&!S.black)return {i:last,stage:0,terminal:true};
+ if(pending.length===0&&lane.every(j=>known.has(j)))return {i:lane.at(-1),stage:0,terminal:true};
+ return {i:null,stage:0,terminal:false};
+}
+function missingPresentQuestion(j){let i=j-200,id=presentMap[i];return i!==11&&id!=null&&D.present[id]==null}
+function dailySlot(lane){
+ let allowed=lane.filter(questionAllowed);
+ let missing=allowed.filter(missingPresentQuestion);
+ let initial=lane[0]===200&&!D.dailyKnown.includes(0)&&!S.daily.includes(0)&&D.visits===1;
+ let i=initial?200:missing[0];
+ if(i!=null)return {i,stage:S.dailyPartial?.[i-200]?1:0,terminal:false};
+ // Preserve optional daily conversation after this topic's memories are collected.
+ i=allowed.find(j=>(presentMap[j-200]==null||j===211)&&!S.daily.includes(j-200)&&!D.dailyKnown.includes(j-200));
+ if(i==null&&S.startedAllComplete)i=allowed.find(j=>!S.daily.includes(j-200));
+ if(i!=null)return {i,stage:0,terminal:false};
+ let answered=allowed.filter(j=>(presentMap[j-200]!=null&&j!==211&&D.present[presentMap[j-200]]!=null)||((presentMap[j-200]==null||j===211)&&(S.daily.includes(j-200)||D.dailyKnown.includes(j-200))));
+ let last=[...S.daily,...D.dailyKnown].reverse().map(i=>i+200).find(j=>answered.includes(j))??answered[0];
+ return {i:last??null,stage:0,terminal:last!=null};
+}
+function questionSlots(){
+ init051();
+ let p=pastLanes.map(pastSlot);
+ if(S.black)return [...p, ...Array(3).fill({i:null})];
+ let d=dailyLanes.map(dailySlot);
+ // Dark context always has a dedicated stable slot. Normal past lanes remain at the same positions.
+ if(S.pendingFollow!=null&&questionAllowed(S.pendingFollow))d[2]={i:S.pendingFollow,stage:2};
+ else if(S.lookBehind||S.linkedAction)d[2]={action:S.lookBehind?'back':S.linkedAction};
+ else if(S.odd>=5&&nextDarkQuestion()!=null)d[2]={i:nextDarkQuestion(),stage:2};
+ return [...d,...p];
+}
+const partialQuestions=['どんな音や感じを覚えてる？','どんな声だったか覚えてる？','どんな声だったか覚えてる？','生まれた瞬間、何か感じた？','何を待っていたの？','そこはどんな場所だった？','どんなところが懐かしかった？','その場所のこと、もう少し覚えてる？','前の暮らしでは、何をして過ごしてた？','前の自分の姿、少しでも覚えてる？','どうしてそばにいたかったの？','どうしてそばにいたかったの？','その好きだったもの、覚えてる？','どんなことが嬉しかった？','何を忘れてきたの？','ここに来たかった理由はある？','今度は何をしてみたい？','ここに来るまで、何をしていたの？','その絵で何を思い出した？'];
+const linkedPastQuestions={4:'その頃は、何をして過ごしてたの？',5:'忘れかけていた前の記憶って、どこのこと？',7:'そこではどんなところに住んでたの？',8:'そこでは何をして過ごしてたの？',9:'その頃はどんな姿だったの？',12:'その暮らしで、一番好きだったものは？',14:'その暮らしで、やり残したことはある？',13:'その頃、どんな時が幸せだった？',16:'今度の人生では何をしてみたい？'};
+function qText(i){
+ if(i>=300)return followDefs[i-300][0];
+ if(i>=200){
+   if(i===221&&S.last==='daily'&&S.lastDaily===0)return 'そういうことをするのが好きなの？';
+   return dailyQuestion(i-200);
+ }
+ if(i>=100)return darkLine(i-100)[0];
+ if(!S.black&&S.partialPast?.[i]&&!D.known.includes(i)&&!((D.p.mode==='self'||!D.p.mom||!D.p.dad)&&[1,2,6,10,11,15].includes(i))&&partialQuestions[i])return partialQuestions[i];
+ if(!S.black&&S.last==='question'&&(questions()[i][4]||[]).includes(S.lastQ)&&linkedPastQuestions[i])return linkedPastQuestions[i];
+ return questions()[i][0];
+}
+function slotHTML(slot){
+ let {i,stage,terminal,book,action}=slot;if(action)return linkedActionButton(action);
+ if(i==null)return S.black||!book?emptySlot():lockSlot('絵本がきっかけになりそう');
+ if(terminal)return S.black?emptySlot():btn('✓ '+reviewLabel(i),'reviewQuestion('+i+')','review-memory');
+ let dark=i>=100&&i<200||i>=300&&i!==309,linked=i<19&&(questions()[i][4]||[]).includes(S.lastQ);
+ let cls=dark?'infected odd-context':linked||stage>=2||S.partialPast?.[i]>=2?'close-memory':stage===1||S.partialPast?.[i]?'near-memory':'';
+ let previous=D.visits>1&&(i<19?S.startKnown.includes(i)&&!(i===13&&D.legacyNameMemory):i>=300?S.startFollow.includes(i):i>=200?S.startDaily.includes(i-200)&&!missingPresentQuestion(i):S.startDark.includes(i-100));return btn(qText(i),'ask('+i+')',cls);
+}
+function reviewLabel(i){return i>=200?dailyQuestion(i-200):questions()[i][0]}
+let reviewMessage='';
+function reviewQuestion(i){
+ if(screen!=='play'||!S||S.black||S.end||S.turned||S.mode!=='today'||!questionSlots().some(slot=>slot.terminal&&slot.i===i))return;
+ // A confirmation is UI only. Do not mutate or save the session, progress or active conversation.
+ reviewMessage='この話については、これ以上聞けることはなさそうだ。';
+ try{render()}finally{reviewMessage=''}
+}
+function questionMenu(){return questionSlots().filter(slot=>slot.action||slot.book||slot.i!=null&&(!S.black||!slot.terminal)).map(slotHTML).join('')}
+offersFor=function(){return questionSlots().filter(x=>x.i!=null&&!x.terminal&&questionAllowed(x.i)).map(x=>x.i)};
+available=function(){return questions().map((_,i)=>i).filter(questionAllowed)};
+// Six core interactions never move. Two optional slots carry requests and occasional context.
+const mainActions=['hold','book','song','peek','window','toy'];
+const extraActions=['hand','blocks','bell','dance','rain','star','smile','eat'];
+const eerieActions=['stare','mirror','photo','nothing','ceiling','name','mutter'];
+function actionAllowed(k){return !!actionDefs[k]&&k!=='milk'&&(D.p.horror||!weird.includes(k))&&(!selfActions.includes(k)||D.p.mode==='self')&&(k!=='back'||D.p.horror&&(S.armed||S.lookBehind||S.odd>=5))}
+function actionSlots(){
+ let regular=[...mainActions,...extraActions,...(D.p.mode==='self'?selfActions:[]),'photo'];
+ let gate=D.p.horror?['stare','mirror','nothing']:[];
+ let deeper=D.p.horror&&S.odd>=5?['ceiling','name','mutter']:[];
+ let pool=[...regular,...gate,...deeper].filter(actionAllowed);
+ // Special choices are separate, at the end of the list, never replacing normal actions.
+ if(S.lookBehind&&!S.backSeen)pool.push('back');
+ else if(S.linkedAction)pool.push('linked');
+ else if(S.pendingFollow!=null&&questionAllowed(S.pendingFollow))pool.push('follow');
+ else if(S.armed)pool.push('back');
+ if(S.odd>=5)pool.push('ground');
+ return [...new Set(pool)];
+}
+function actionButton(k){
+ if(k==='ground')return btn('名前を呼んで抱きしめる','groundBaby()','context');
+ if(k==='linked')return linkedActionButton(S.linkedAction);
+ if(k==='follow')return btn(qText(S.pendingFollow),'askContext('+S.pendingFollow+')',S.pendingFollow===309?'context close-memory':'context odd-context');
+ if(k==='back'&&S.lookBehind)return btn('後ろを振り向く','glanceBehind()','context odd-context');
+ return actionAllowed(k)?btn(actionDefs[k][0],"act('"+k+"')",S.odd>=9&&eerieActions.includes(k)?'infected':''):emptySlot();
+}
+function askContext(i){S.mode='today';ask(i)}
+function actionMenu(){return actionSlots().map(actionButton).join('')}
+const linkedLabels={back:'後ろを振り向く',mirror:'もう一度、鏡を見る',photo:'もう一度、写真を見る',book:'絵本の次のページをめくる'};
+function linkedActionButton(k){return btn(linkedLabels[k],k==='back'?'glanceBehind()':"resolveLinked('"+k+"')",'context odd-context')}
+function resolveLinked(k){
+ if(S.linkedAction!==k||S.eventDone[k]||S.end||S.turned||!D.p.horror||S.black)return;
+ S.linkedAction=null;completeEvent(k);S.turn++;advanceHorror();S.peakOdd=Math.max(S.peakOdd||0,S.odd);S.who='赤ちゃん';
+ let lines={mirror:'「……あれ。こっちを、みてないね。」',photo:'「……いま、わらった。」',book:'「……だから、いったのに。」'};
+ S.msg=lines[k];S.last='linked';S.lastQ=-1;
+ oddRemember({mirror:'鏡の中の子',photo:'写真の人',book:'絵本'}[k],S.msg);rollActions();afterTurn();
+}
+function otherMilkAvailable(){return D.p.horror&&!S.black&&!S.turned&&!S.end&&S.odd>=5&&S.otherMilkPending&&!S.otherMilkDone}
+function requestOtherMilk(){if(!D.p.horror||S.black||S.odd<5||S.otherMilkDone||S.otherMilkPending)return false;S.otherMilkPending=true;return true}
+function otherMilk(){if(!otherMilkAvailable())return;S.otherMilkPending=false;S.otherMilkDone=true;completeEvent('milk');S.turn++;S.odd=Math.min(15,S.odd+2);S.peakOdd=Math.max(S.peakOdd||0,S.odd);S.streak=0;S.refusal=false;S.pressure=0;S.last='othermilk';S.lastQ=-1;S.who='';S.msg='赤ちゃんは、誰もいない部屋の隅を見ている。\n「そこにおいて。……じぶんでのむから。」';oddRemember('もう一人分のミルク',S.msg);rollActions();afterTurn()}
+function careMenu(){return ['milk','diaper','clothes'].map(k=>(S.careUsed||{})[k]||k==='milk'&&S.milk?lockSlot(careLabels[k]+' 済','done'):btn(careLabels[k],"careAct('"+k+"')")).join('')+(otherMilkAvailable()?btn('もう一人分のミルクを用意する','otherMilk()','context odd-context'): '')}
+function tabHasOdd(k){
+ if(!D.p.horror||S.black||S.turned||S.end)return false;
+ if(k==='care')return otherMilkAvailable();
+ if(k==='today')return questionSlots().some(slot=>slot.action||slot.i>=100&&slot.i<200||slot.i>=300&&slot.i!==309);
+ if(k==='actions')return actionSlots().some(a=>a==='back'||a==='linked'||a==='follow'&&S.pendingFollow!==309);
+ return false;
+}
+rollActions=function(){init051();S.offers=actionSlots().filter(actionAllowed);S.mixedOffers=null;S.todayOffers=null;S.pastOffers=null;S.qoffers=[];};
+// Preserve the actual base ask/act handlers; direct UI choices are validated.
+const flatAsk=ask;
+ask=function(i){if(S.end||S.turned||!offersFor().includes(i))return;flatAsk(i);};
+// The current-child collection is not a separate exam. Talking is not a trust farm.
+const dailyThreshold={1:32,2:39,3:42,4:35,5:43,9:57,11:32,15:44,16:42,17:46,18:43,19:42,20:48,21:40};
+const dailyCues={1:['toy','book','blocks','peek'],2:['song','bell','rain'],3:['window','star'],4:['hold','hand'],5:['book','toy','peek'],9:[],11:['hold'],15:['blocks','toy','book'],16:['book'],17:[],18:['toy','peek'],19:['window','star'],20:['hold','hand'],21:['hold','book','toy','peek','blocks']};
+dailyAsk=function(i){
+ init051();if(S.black||S.end||S.turned)return;
+ let opening=beginOrdinaryQuestion();S.turn++;S.who='赤ちゃん';S.dailyCount++;
+ let attempt=S.dailyAttempts[i]=(S.dailyAttempts[i]||0)+1,threshold=dailyThreshold[i]??30;
+ let cue=(dailyCues[i]||[]).some(k=>S.lastActions[k]!=null&&S.turn-S.lastActions[k]<=5);
+ let hard=conversationBlock();
+ let clear=!hard&&(S.trust>=44||opening);
+ if(hard){
+   refusalResponse(hard);useStone(1);S.mood=clamp(S.mood-3);recordRefusal();
+ }else if(!clear){
+   (S.dailyPartial||={})[i]=true;S.msg=freshLine(['「んー……まだ、わかんない。」','「あのね、えっと……なんだっけ。」','「まだ、うまくいえないの。」','赤ちゃんは指を見つめている。']);
+   useStone(1);S.sleep=clamp(S.sleep+2);S.streak++;S.refusal=false;S.pressure=0;
+ }else{
+   let answer=dailyAnswer(i);S.msg='「'+answer+'」';if(!S.daily.includes(i))S.daily.push(i);if(!D.dailyKnown.includes(i))D.dailyKnown.push(i);
+   useStone(1);S.streak++;S.sleep=clamp(S.sleep+3);S.mood=clamp(S.mood-(S.streak>=3?3:0));S.refusal=false;S.pressure=0;
+   if(i===1||i===11){let wish=wishText(requestWish(i===11&&D.p.mode==='self'?'mood':'play'));S.msg=i===1?'「'+answer+'。\nいまはね、'+wish+'」':'「'+wish+'」';}
+   if(S.odd===0&&D.p.horror&&!S.eventDone.visitor&&[13,14].includes(i)&&attempt===1&&canHint('daily',.18)){S.hintSeen=true;S.odd=2;S.darkStory='visitor';S.msg=i===13?'「おはなししてるよ。」':'「いつもきてくれるひと。」';}
+   else if(presentMap[i]!=null&&i!==11)learnPresent(presentMap[i],answer);
+ }
+ // A vague answer alone is not a hidden instruction to perform a particular action.
+ S.last='daily';S.lastDaily=!hard&&clear?i:null;S.lastQ=-1;rollActions();afterTurn();
+};
+const flatAct=act;
+act=function(k){if(!actionAllowed(k)||!actionSlots().includes(k)||S.end||S.turned)return;S.actionTurns=(S.actionTurns||0)+1; // validate against previous offered set
+ S.offers=[...new Set([...S.offers,k])];flatAct(k);
+};
+function groundBaby(){
+ if(!D.p.horror||S.black||S.odd<=0||S.end||S.turned)return;
+ S.grounding=true;S.linkedAction=null;S.lookBehind=false;S.offers=[...new Set([...S.offers,'hold'])];
+ flatAct('hold');S.grounding=false;save();
+}
+// After-turn hook: new reactions produce context and meaningful observation.
+afterTurn=function(){
+ init051();grantDarkReserve();
+ if(!S.black){
+   let msg=S.msg||'',k=S.last;
+   let rules=[[/さっきのひとも.*うたって/,300,'さっきの人'],[/あっちのぼく/,303,'鏡の中の子'],[/このひと、さっきそこ/,305,'写真の人'],[/おはなししてるよ|いつもきてくれるひと|誰かと話して/,307,'誰かとの会話'],[/つぎのページ、よまないで/,308,'絵本'],[/隣を見て笑っていた|肩越しを見て笑っている/,300,'さっきの人'],[/うん。……うん。わかった/,307,'誰かとの会話']];
+   if(D.p.horror&&S.odd>0&&actionDefs[k]&&rules.some(r=>r[0].test(msg)&&S.eventDone[eventFor(r[1])])){S.msg='赤ちゃんは静かにこちらを見た。';S.who='';msg=S.msg;}if(D.p.horror&&S.odd>0&&k!=='follow'&&!S.lookBehind&&!S.linkedAction&&(!S.pendingFollow||S.pendingFollow===309)){
+      let f=rules.find(r=>r[0].test(msg));if(f&&!S.eventDone[eventFor(f[1])]){S.pendingFollow=f[1];oddRemember(f[2],msg);}else if(f&&S.eventDone[eventFor(f[1])]){S.msg='赤ちゃんは静かにこちらを見た。';S.who='';}
+   }
+   if(S.odd===0){if(S.pendingFollow!==309)S.pendingFollow=null;S.linkedAction=null;S.lookBehind=false;S.otherMilkPending=false;}
+   if(S.pendingFollow===309&&S.pastFollowTurn!==S.turn)S.pendingFollow=null;if(S.odd===0&&msg.includes(questions()[4][1])&&!D.known.includes(5)){S.pendingFollow=309;S.pastFollowTurn=S.turn;}
+   if(S.odd===0&&k&&actionDefs[k]&&S.lastActions?.[k]===S.turn&&S.mood>=65){
+      if(isLiked(k)){learnPresent(1,actionDefs[k][0]);if(k==='window')learnPresent(4,dailyAnswer(3));if(k==='song'||k==='bell'||k==='rain')learnPresent(3,dailyAnswer(2));}
+      if(k==='hold'||k==='hand'){if(S.trust>=44)learnPresent(9,dailyAnswer(4));if(S.trust>=60)learnPresent(10,dailyAnswer(20));}
+      if(S.trust>=55&&isLiked(k))learnPresent(0,dailyAnswer(21));
+   }
+ }
+ oldAfter();
+};
+const addMemory054=addMemory;
+addMemory=function(i){S.lastMemoryTurn=S.turn;if(i===13&&D.legacyNameMemory)D.legacyNameMemory=false;if(i===3&&!D.birthMemory)D.birthMemory=birthMemory();addMemory054(i)};
+function memoryText(i,value){return i===13&&D.legacyNameMemory?'旧版で取得済み。新しい質問で記憶を更新できます。':value}
+finish=function(k){
+ init051();if(S.end)return;let cause=k;if(!S.black&&['stop','sleep','empty','cry'].includes(k)&&D.known.length===19&&(!S.startedComplete||S.asked.length===19))k='full';
+ if(!S.black&&['stop','sleep','empty'].includes(k)&&D.known.length===0&&presentCount()===10)k='now';
+ S.endCause=cause;
+ S.endingPending=(!S.black&&['full','sleep','cry','empty','dark'].includes(S.endCause))||(D.p.mode==='self'&&S.black);S.dreamPending=false;
+ oldFinish(k);
+};
+function endCauseLabel(){
+ let reason={full:presentCount()===10?'過去と今の記憶をすべて聞き終えた':'過去の記憶をすべて聞き終えた',sleep:'赤ちゃんが眠った',cry:'赤ちゃんが泣き出した',empty:'きおく石の光が消えた',dark:'奇妙な記憶を聞き終えた',stop:'自分から今夜のお話を終えた',black:'黒い石で記憶を聞き終えた'}[S.endCause];
+ return reason?`<p style="font-size:.85em;opacity:.82;margin:0 0 14px">終了理由：${esc(reason)}</p>`:'';
+}
+function closingHTML(){
+ let cause=S.endCause,closing={
+ full:[presentCount()===10?'過去と今の記憶を聞き終えた':'過去の記憶を聞き終えた','最後の言葉を聞いたとき、手の中の石の光が静かに揺れた。\n赤ちゃんはあなたの顔を見て、小さく微笑んだ。\n今夜の記憶は、すべてひとつにつながった。'],
+ sleep:['眠ってしまった','赤ちゃんのまぶたがゆっくり閉じる。\nすう、すう……寝息が聞こえる。\n今夜は、もうお話できないようだ。'],
+ cry:['泣き出してしまった','赤ちゃんが泣き出した。\n今夜は、これ以上お話を聞くことはできないようだ。'],
+ empty:['石の光が消えた','手の中の石は、もう光っていない。\n赤ちゃんの声はいつもの喃語に戻った。'],
+ dark:['奇妙な記憶を聞き終えた','赤ちゃんはあなたの後ろに向かって、ゆっくり手を振った。\n振り返っても、そこには誰もいなかった。']
+ }[cause]||['今夜のお話はおしまい','今夜聞いたことを振り返ろう。'];
+ if(D.p.mode==='self'){closing[1]+='\n小さな自分の姿がゆっくり遠ざかる。\n目を覚ますと、枕元の石は光を失っていた。';if(cause==='empty')closing[1]='小さな自分の声が、遠くなる。\n夢から覚めると、枕元の石は光を失っていた。';}
+ let art=cause==='sleep'?scene(baby(true),'sleeping-scene'):cause==='empty'?scene(stone(false),'spent'):cause==='dark'?scene(baby(),'dark'):scene(baby(),'');
+ return `<div class="closing"><h2>${esc(closing[0])}</h2>${art}${S.msg?dialog(S.msg,S.who):''}${dialog(closing[1])}${btn('きおくを振り返る','closingResult()','primary')}</div>`;
+}
+function closingResult(){if(!S.endingPending)return;S.endingPending=false;save();go('result');}
+function voluntaryStop(){
+ if(S.end||S.turned)return;
+ if(S.black){finish('stop');return;}
+ S.morningPending=true;S.energy=0;save();go('morning');
+}
+function morningResult(){
+ if(!S.morningPending)return;S.morningPending=false;S.msg=D.p.mode==='self'?'夢から覚めると、枕元の石の光は消えていた。':'翌朝、石の光は消えていた。';S.who='';finish('stop');
+}
+
+function eventFor(i){return i===303||i===304?'mirror':i===305||i===306?'photo':i===308?'book':'visitor'}
+function eventForAction(k){return ({stare:'visitor',song:'visitor',nothing:'visitor',mirror:'mirror',photo:'photo',book:'book'})[k]}
+function completeEvent(k){(S.eventDone||={})[k]=true;(D.eventsSeen||={})[k]=true}
+function grantDarkReserve(){if(S&&!S.black&&D.p.horror&&!S.end&&!S.morningPending&&S.odd>=5&&!S.darkReserveGranted){S.darkReserveGranted=true;S.energy=Math.min(120,S.energy+20);}}
+function advanceHorror(){S.odd=Math.min(15,S.odd<=2?3:S.odd+2);S.peakOdd=Math.max(S.peakOdd||0,S.odd);grantDarkReserve()}
+function useStone(cost){if(!S.black)S.energy=Math.max(0,S.energy-Math.max(3,cost));}
+function beginOrdinaryQuestion(){S.normalQuestionCount=(S.normalQuestionCount||0)+1;return S.normalQuestionCount<=3}
+function conversationBlock(){return S.sleep>=82?'sleep':S.mood<32?'mood':S.streak>=3?'tired':S.trust<24?'trust':null}
+function refusalResponse(reason){
+ let k=requestWish(reason);
+ let lines={sleep:['赤ちゃんは目をこすった。\n「'+wishText(k)+'」','「ねむいな……'+wishText(k)+'」'],mood:['「'+wishText(k)+'」','赤ちゃんは小さくぐずった。\n「'+wishText(k)+'」'],tired:['「ちょっと、おはなしおやすみ。'+wishText(k)+'」','「いっしょにあそぼ。'+wishText(k)+'」'],trust:['「もうちょっと、いっしょにあそびたいな。'+wishText(k)+'」']};
+ S.msg=freshLine(lines[reason]||lines.tired);
+}
+const pastFragments=['うん……なんとなく、おぼえてる。','こえ、きこえてたきがする。','なんとなく、おもいだせそう。','なんかね……きおくがあるの。','なにか、まってたきがする。','ここじゃない、どこか。もうちょっとでおもいだせそう。','なんだか、なつかしいかんじ。','どんなところだったっけ……。','なにかをしてたの。まだ、うまくいえない。','まえのぼく、どんなだったかな。','なんだか、そばにいたかったの。','なんでだったかな……。','すきなもの、あったんだよ。','しあわせなとき、あったきがする。','なにか、わすれてきちゃった。','うまくいえないけど……ここにきたかったの。','なにか、したかったんだ。','おなかにくるまえ……もうちょっとでおもいだせそう。','なんだか、なつかしいね。'];
+
+if(D&&![6,7,8,9,10,11,12,13,14].includes(D.menuVersion)){
+ if(![3,4,5].includes(D.menuVersion)&&D.known.includes(13))D.legacyNameMemory=true;
+ if(D.known.includes(3)&&!D.birthMemory){D.legacyBirthMemory='ぎゅうってなって、くるってして、まぶしかった。';D.birthMemory=birthMemory();}
+ if(D.darkKnown.includes(4)){(D.legacyDarkLines||={})[4]=D.darkLines?.[4]||['石をくれたおばあさんを知ってる？','あのおばあちゃん、まえにもきたよ。'];D.darkKnown=D.darkKnown.filter(i=>i!==4);if(D.darkLines)delete D.darkLines[4];if(S){S.darkAsked=S.darkAsked.filter(i=>i!==104);if(S.startDark)S.startDark=S.startDark.filter(i=>i!==4);if(/あのおばあちゃん、まえにもきたよ/.test(S.msg||''))S.msg='「ひるもいるよ。……みえないの？」';}}
+ D.menuVersion=6;
+}
+if(D){D.menuVersion=14;init051();if(S){grantDarkReserve();S.mode=['actions','care'].includes(S.mode)?S.mode:'today';S.grounding=false;rollActions();}save();}
+
+if(S)S.shadowFlash=false;
+render();
+</script></body></html>
+
+
