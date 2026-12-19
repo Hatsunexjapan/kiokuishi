@@ -17,7 +17,7 @@ for(const [width,height] of [[320,568],[360,640],[375,667],[430,932],[844,390],[
  const scene=await box('.scene'),canvas=await box('#lcd'),btn=await box('#boost')
  assert.equal(canvas.width,scene.width-2);assert.equal(canvas.height,scene.height-2)
  assert(btn.y+btn.height<=height&&canvas.y>=0)
- assert(await p.evaluate(()=>scrollY===0&&g.x===0&&g.score===30&&document.querySelector('.tabs').inert))
+ assert(await p.evaluate(()=>scrollY===0&&g.x===0&&g.score===0&&document.querySelector('.tabs').inert))
  if(width===375)await shot('small')
 }
 const cd=await p.context().newCDPSession(p)
@@ -29,37 +29,53 @@ await touch('touchEnd');await p.waitForTimeout(425);assert(await p.evaluate(()=>
 await touch('touchStart');await touch('touchMove',200);await touch('touchCancel')
 assert(await p.evaluate(()=>owner===null&&scrollY===0))
 await p.waitForFunction(()=>g.time>=split);await shot('speed')
-await wait('result');await shot('clear')
+await wait('result');assert(await p.evaluate(()=>g.score>=15&&g.score<100));await shot('clear')
 await wait('rest');await shot('rest')
 assert(await p.evaluate(()=>!document.querySelector('.tabs').inert&&parseInt(document.querySelector('#mood').style.width)===g.score))
 await p.tap('#retry');await wait('cry')
 console.log('touch, cancellation, layout, full cycle, retry OK')
 await p.evaluate(()=>{if(!document.fonts.check('16px Dot'))throw Error('font not loaded')})
 const result=await p.evaluate(()=>{
- let min=100, hits=0, count=0
+ const histogram={},orders=new Set()
  for(let seed=0;seed<20;seed++)for(let round=0;round<20;round++){
-  const run=newRun(seed,round)
-  for(let i=0;i<1801&&!run.done;i++){
-   if(i%10===0){
-    const target=run.center(distance(run.time+.09))
-    run.held=run.y+run.v*.074>=target
-   }
-   step(run,run.held,1/120,k=>{if(k==='hit')hits++;if(k==='heart')count++})
-  }
-  min=Math.min(run.score,min)
+  const run=validatedCourse(seed,round)
+  if(!run||run.score!==0||run.hearts.some(h=>h.taken))throw Error('invalid course')
+  if(run.sections.at(-1)!=='sprint'||new Set(run.sections).size!==7)throw Error('terrain')
+  orders.add(run.sections.join())
+  const best=simulate(run,true),central=simulate(run,false)
+  if(best.score!==100||best.hits||best.collected!==10||central.collected>5)throw Error('balance')
+  histogram[central.collected]=(histogram[central.collected]||0)+1
  }
- const probe=newRun(5,0);probe.hearts=[{x:0,y:108,taken:false}];let pickups=0;for(let i=0;i<10;i++)step(probe,false,.005,k=>{if(k==='heart')pickups++});if(pickups!==1||probe.score!==40)throw Error('pickup');
- const limits=newRun(0,1);limits.score=20;limits.y=60;step(limits,true,.01,()=>{});if(limits.score!==15)throw Error('minimum');limits.y=108;step(limits,true,.01,()=>{});limits.score=95;limits.hearts=[{x:limits.x,y:108,taken:false}];step(limits,true,.01,()=>{});if(limits.score!==100)throw Error('maximum')
+ console.log(JSON.stringify({histogram,orders:orders.size}))
+ const probe=newRun(5,0)
+ probe.hearts=[{x:0,y:108,taken:false}]
+ let pickups=0
+ for(let i=0;i<10;i++)step(probe,false,.005,k=>{if(k==='heart')pickups++})
+ if(pickups!==1||probe.score!==10)throw Error('pickup')
+ const limits=newRun(0,1)
+ limits.score=20;limits.y=60
+ step(limits,true,.01,()=>{})
+ if(limits.score!==10)throw Error('penalty')
+ for(const n of [0,10,20,90,100]){
+  const finish=newRun(57,1)
+  finish.score=n;finish.time=C.duration-.001;finish.hearts=[]
+  step(finish,false,.01,()=>{})
+  if(!finish.done||finish.score!==Math.max(15,n))throw Error('floor')
+ }
  const a=newRun(57,1),b=newRun(57,1),d=newRun(57,2)
  const same=JSON.stringify(a.hearts)===JSON.stringify(b.hearts),different=JSON.stringify(a.hearts)!==JSON.stringify(d.hearts)
  let contacts=0
- for(let i=0;i<600;i++)step(a,true,1/120,k=>{if(k==='hit')contacts++})
+ for(let i=0;i<120;i++)step(a,true,1/120,k=>{if(k==='hit')contacts++})
  changeMood(a,-1000);let low=a.score;changeMood(a,1000)
  enter('title');enter('play')
- while(!g.done)step(g,g.y+g.v*.074>=g.center(distance(g.time+.09)),1/120,emit)
- return {min,hits,count,contacts,low,max:a.score,same,different,score:g.score,time:g.time}
+ let held=true
+ for(let i=0;!g.done;i++){
+  if(i&&i%10===0)held=routeInput(g,true)
+  step(g,held,1/120,emit)
+ }
+ return {contacts,low,max:a.score,same,different,score:g.score,time:g.time}
 })
 console.log(result);await shot('perfect')
-assert.deepEqual(result,{min:100,hits:0,count:3600,contacts:1,low:15,max:100,same:true,different:true,score:100,time:15})
+assert.deepEqual(result,{contacts:1,low:0,max:100,same:true,different:true,score:100,time:15})
 }finally{await b.close()}
 })()

@@ -56,7 +56,7 @@ function enter(next){
  }else if(phase==='reach')msg.textContent='両手をそっと差し出した。'
  else if(phase==='lift')msg.textContent='高い、高い。'
  else if(phase==='title'){
-  g=newRun(baby.seed,round++);effects=[];faceUntil=0
+  physicsTime=0;g=newRun(baby.seed,round++);effects=[];faceUntil=0
   msg.textContent='ごきげんを集めて、ぶつからずにゴールしろ！\n長押しで上昇 ▲　離すと下降 ▼'
   sound(262,392,523,784)
  }else if(phase==='result'){
@@ -178,7 +178,7 @@ function lcdScene(){
  lcd.drawImage(images.faces,cuts[face],0,cuts[face+1]-cuts[face],207,263,17+Math.round(shift),122,216)
  lcd.restore()
  lcd.save();lcd.beginPath();lcd.rect(12,25,248,194);lcd.clip()
- const px=56
+ const px=260-Math.round((260-56)*C.lookAhead)
  for(let i=0;i<49;i++){
   const x=(i*127+1000-clock*4%250)%250+12,y=30+i*67%153
   if(!done&&Math.abs(y-g.center(g.x+x-px))<C.halfWidth+10)continue
@@ -203,7 +203,7 @@ function lcdScene(){
    for(let i=0;i<10;i++)rect(260-(g.time*255+i*73)%280,37+i*15,12+i*2,1,lime)
    if(g.time<split+1.12)text('SPEED UP!!',142,47,26)
   }
-  if(end-g.x<205)flag(px+end-g.x,144)
+  if(end-g.x<260-px)flag(px+end-g.x,144)
   for(const h of g.hearts){
    const age=g.time-h.at
    if(h.taken&&age>.28)continue
@@ -229,8 +229,12 @@ function update(dt){
  if(phase==='lift'&&elapsed>=C.lift+C.hold)enter('swirl')
  if(phase==='swirl'&&elapsed>=C.swirl)enter('title')
  if(phase==='play'){
-  const n=Math.ceil(dt*120)
-  for(let i=0;i<n&&!g.done;i++)step(g,owner!==null,dt/n,emit)
+  // Match the course verifier independently of display refresh rate.
+  physicsTime+=dt
+  while(physicsTime>=1/120&&!g.done){
+   step(g,owner!==null,1/120,emit)
+   physicsTime-=1/120
+  }
  }
  if(phase==='result'&&elapsed>=C.result){
   still.getContext('2d').drawImage(lcd.canvas,0,0);enter('off')
@@ -249,7 +253,7 @@ function update(dt){
  }else if(!lcd.canvas.hidden)lcdScene()
  else colorScene()
 }
-let last
+let last,physicsTime=0
 function frame(now){
  if(!document.hidden)update(Math.max(0,Math.min(.1,(now-(last??now))/1000)))
  last=now;requestAnimationFrame(frame)
