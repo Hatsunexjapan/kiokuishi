@@ -15,7 +15,7 @@ await p.addInitScript(items=>{
   return orig.apply(this,args)
  }
 },JSON.parse(fs.readFileSync('baby-boost/manifest.json')))
-await p.goto('https://test.invalid/kioku_boost.html')
+await p.goto('https://test.invalid/kioku_alpha084.html')
 const shot=name=>process.env.SHOTS&&p.screenshot({path:path.join(process.env.SHOTS,name+'.jpg')})
 const info=()=>p.evaluate(()=>[screen,S.mood,S.sleep,S.energy,S.turn,S.boostUsed,S.boostPending,S.msg,S.talk81.length,S.end,sounds])
 await p.evaluate(()=>{

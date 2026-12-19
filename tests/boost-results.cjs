@@ -29,7 +29,7 @@ async function run(){
   `
   return r.fulfill({contentType:'application/javascript',body:fs.readFileSync(file,'utf8').replace("enter('cry')\ncolorScene()",probe+"enter('cry')\ncolorScene()")})
  })
- await p.goto('https://test.invalid/kioku_boost.html')
+ await p.goto('https://test.invalid/kioku_alpha084.html')
  await p.evaluate(()=>{
   const p={mode:'child',horror:false,baby:'2026-03-04',name:'試験',gender:'男の子',mom:'',dad:''}
   D={p,profileVersion:2,menuVersion:16,known:[],darkKnown:[],awards:[],ends:[],visits:0,total:0,intro:true,session:null,last:null,book:false,dailyKnown:[]}

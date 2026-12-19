@@ -18,7 +18,7 @@ async function run(){
     }
     return r.fulfill({path:path.join(process.cwd(),file)})
    })
-   await p.goto('https://test.invalid/kioku_boost.html')
+   await p.goto('https://test.invalid/kioku_alpha084.html')
    await p.waitForTimeout(250)
    assert.deepEqual(files,[])
    await p.evaluate(()=>{

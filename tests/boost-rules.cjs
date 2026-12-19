@@ -53,7 +53,9 @@ async function main(){
  }
  const baseline=await p.evaluate(regress)
  await p.evaluate(old=>localStorage.setItem(KEY,old),old)
- await loadPage('kioku_boost')
+ await loadPage('index')
+ await p.waitForURL('**/kioku_alpha084.html')
+ await p.waitForLoadState('load')
  assert.deepEqual(await p.evaluate(regress),baseline)
  console.log('matched release',Object.keys(baseline))
  // Check the persisted visit count, including a reload just above the threshold.
