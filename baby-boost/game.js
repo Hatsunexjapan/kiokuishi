@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s)
 const cg=$('#cg').getContext('2d'),lcd=$('#lcd').getContext('2d')
 const boost=$('#boost'),msg=$('#message'),images={}
-let phase='loading',elapsed=0,clock=0,round=0,g,owner=null,audio
+let phase='loading',elapsed=0,clock=0,round=0,g,owner=null
 let effects=[],faceUntil=0,reaction=0
 const baby={name:'もも',seed:57}
 $('#name').textContent=baby.name
@@ -21,15 +21,6 @@ function fit(){
 window.addEventListener('resize',fit)
 window.visualViewport?.addEventListener('resize',fit)
 fit()
-function sound(...notes){
- if(!audio)return
- notes.forEach((freq,i)=>{
-  const osc=audio.createOscillator(),amp=audio.createGain(),t=audio.currentTime+i*.08
-  osc.type='square';osc.frequency.value=freq
-  amp.gain.setValueAtTime(.028,t);amp.gain.exponentialRampToValueAtTime(.0001,t+.14)
-  osc.connect(amp).connect(audio.destination);osc.start(t);osc.stop(t+.15)
- })
-}
 function release(){
  owner=null;boost.classList.remove('down')
 }
@@ -51,37 +42,41 @@ function enter(next){
   for(const b of section.children)b.disabled=!rest
  }
  if(phase==='cry'){
+  soundtrack.reset()
   $('#mood').style.width='0%'
   msg.textContent='赤ちゃんが泣き出した。'
  }else if(phase==='reach')msg.textContent='両手をそっと差し出した。'
  else if(phase==='lift')msg.textContent='高い、高い。'
+ else if(phase==='swirl')soundtrack.cue('swirl')
  else if(phase==='title'){
   physicsTime=0;g=newRun(baby.seed,round++);effects=[];faceUntil=0
   msg.textContent='ごきげんを集めて、ぶつからずにゴールしろ！\n長押しで上昇 ▲　離すと下降 ▼'
-  sound(262,392,523,784)
+  soundtrack.cue('title')
+ }else if(phase==='play'){
+  soundtrack.play(()=>g.time)
  }else if(phase==='result'){
   release()
-  if(g.score===100)sound(523,659,784,1047,1319,1568,2093)
-  else sound(392,523,659,784)
- }else if(phase==='off')sound(330,165,82)
+  soundtrack.finish()
+  soundtrack.cue(g.score===100?'perfect':'clear')
+ }else if(phase==='off')soundtrack.cue('off')
  else if(phase==='lower')msg.textContent='そっとベッドに戻した。'
  else if(rest){
   $('#mood').style.width=g.score+'%'
   msg.textContent='ごきげん '+g.score+'　'+(g.score>=C.happyAt?'うれしそうに笑っている。':'泣きやんだ。')
-  sound(392,523)
+  soundtrack.cue('rest')
  }
 }
 $('#lift').onclick=()=>{
- if(!audio&&window.AudioContext)audio=new AudioContext()
- audio?.resume()
+ soundtrack.unlock()
  if(phase==='cry')enter('reach')
  else if(phase==='hands')enter('lift')
 }
 $('#retry').onclick=()=>enter('cry')
 function press(key){
  if(owner!==null||!['title','play'].includes(phase))return
+ soundtrack.unlock()
  if(phase==='title'){last=performance.now();enter('play')}
- owner=key;boost.classList.add('down');sound(370)
+ owner=key;boost.classList.add('down');soundtrack.cue('boost')
 }
 boost.onpointerdown=e=>{
  e.preventDefault()
@@ -168,11 +163,10 @@ function sprite(img,i,count,x,y,w,h){
 function mascot(i,x,y,w=34){sprite(images.mascot,i,5,x,y,w,Math.round(w*5/6))}
 function emit(kind,delta,y){
  if(kind==='goal'){enter('result');return}
- if(kind==='speed'){sound(524,784,1048);return}
+ if(kind==='speed'){soundtrack.cue('speed');return}
  const hit=kind==='hit'
  reaction=hit?4:3;faceUntil=g.time+(hit?C.shock:C.joy)
- if(hit)sound(175,110)
- else sound(784,1175)
+ soundtrack.cue(kind)
  effects.push({at:g.time,delta,y,hit,base:g.y})
 }
 function gauge(){

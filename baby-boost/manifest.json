@@ -1,0 +1,79 @@
+[
+  {
+    "path": "audio/bgm/strange_cradle.wav",
+    "sha256": "b6d845208c59d3beb943b81264ef18595117f0e141b975eee7f7aad46b1589d4",
+    "seconds": 15.0,
+    "sample_rate": 44100,
+    "channels": 2
+  },
+  {
+    "path": "audio/sfx/01_swirl.wav",
+    "sha256": "5cd0c01b90bbdafa6f069b48fcfc67be85ff25fa831a4f93058f28672b50ccc1",
+    "seconds": 0.72,
+    "sample_rate": 44100,
+    "channels": 2
+  },
+  {
+    "path": "audio/sfx/02_title.wav",
+    "sha256": "7c4ee950b179dba0e9cc99543fd594b60434939e3b10cc14b4b8c6c55198c0ab",
+    "seconds": 0.67,
+    "sample_rate": 44100,
+    "channels": 2
+  },
+  {
+    "path": "audio/sfx/03_boost.wav",
+    "sha256": "853821a4e7e759da164471468c708cd241beecc47bab30d4952c74e2e2a72b39",
+    "seconds": 0.09501133786848072,
+    "sample_rate": 44100,
+    "channels": 2
+  },
+  {
+    "path": "audio/sfx/04_heart.wav",
+    "sha256": "e1f93d6b7e3600b23fd2acc77022f400faf12f0de7aeb3cc2790e8749090e9c2",
+    "seconds": 0.22,
+    "sample_rate": 44100,
+    "channels": 2
+  },
+  {
+    "path": "audio/sfx/05_collision.wav",
+    "sha256": "2ea849e71a7858ddf875677621add81c373e92fb97f38c8e2708fc4034409d1e",
+    "seconds": 0.19,
+    "sample_rate": 44100,
+    "channels": 2
+  },
+  {
+    "path": "audio/sfx/06_speed_up.wav",
+    "sha256": "2750997255f8eb3aa17587efcb0657c2c390ef7a28e57089070fcb0d632ff4c9",
+    "seconds": 0.43,
+    "sample_rate": 44100,
+    "channels": 2
+  },
+  {
+    "path": "audio/sfx/07_clear.wav",
+    "sha256": "5a6f4e26fd1b2d1845e8a1de34e650de8846c28475e241127ad2e9939fd8837e",
+    "seconds": 0.83,
+    "sample_rate": 44100,
+    "channels": 2
+  },
+  {
+    "path": "audio/sfx/08_perfect.wav",
+    "sha256": "44b727e3c44f2bc4fdd35436494e509a359d36da7e1fe75d002af464a37a6091",
+    "seconds": 1.55,
+    "sample_rate": 44100,
+    "channels": 2
+  },
+  {
+    "path": "audio/sfx/09_crt_off.wav",
+    "sha256": "044320a93ff10d2d4c04c03e77d490c0fbfb0397d0b7154d60ca3fe632792e90",
+    "seconds": 0.6,
+    "sample_rate": 44100,
+    "channels": 2
+  },
+  {
+    "path": "audio/sfx/10_return.wav",
+    "sha256": "f207c6ef5feb956d32151393cac95dc927f0092ac01143d8ffee42c2e6e14b02",
+    "seconds": 0.69,
+    "sample_rate": 44100,
+    "channels": 2
+  }
+]
