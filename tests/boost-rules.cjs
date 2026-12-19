@@ -56,6 +56,35 @@ async function main(){
  await loadPage('kioku_boost')
  assert.deepEqual(await p.evaluate(regress),baseline)
  console.log('matched release',Object.keys(baseline))
+ // Check the persisted visit count, including a reload just above the threshold.
+ await p.evaluate(old=>localStorage.setItem(KEY,old),old)
+ await p.reload()
+ await p.evaluate(()=>{resume();S.mood=31;afterTurn();if(rescuing)throw Error('31')})
+ await p.reload()
+ await p.evaluate(()=>{
+  resume()
+  const expect=(b,k)=>{if(!b)throw Error(k)}
+  const visits=[]
+  startBabyBoost=(app,seed,round,done)=>{
+   const saved=JSON.parse(localStorage.getItem(KEY))
+   visits.push([saved.visits,saved.session.mood])
+   done(15,'復帰')
+  }
+  expect(D.visits===1&&S.mood===31&&!S.boostUsed,'reload')
+  S.mood=30;afterTurn()
+  expect(S.boostUsed&&S.mood===15&&!S.end,'30 -> 15')
+  afterTurn();expect(!S.end&&visits.length===1,'same night')
+  S.mood=0;afterTurn();expect(S.end==='cry','second cry')
+  buy(false,100);go('play')
+  for(const n of [30,1,0]){S.mood=n;afterTurn();expect(!!S.boostUsed===(n===0),'second night '+n)}
+  expect(JSON.stringify(visits)==='[[1,30],[2,0]]','visit boundary')
+  for(const [state,cause] of [[{sleep:100},'sleep'],[{energy:0},'empty'],[{odd:5}],[{black:true}],[{turned:true}],[{odd:13,darkAsked:[100,101,102,103,104,105]},'dark'],[{},'full']]){
+   D.visits=0;buy(!!state.black,100);go('play')
+   if(cause==='full'){D.known=Array.from({length:19},(_,i)=>i);for(const i of presentIds)D.present[i]='test';S.startedAllComplete=false}
+   Object.assign(S,{mood:30},state);afterTurn()
+   expect(!S.boostUsed&&S.endCause===cause,'first night exclusion '+JSON.stringify(state))
+  }
+ })
  await p.evaluate(old=>localStorage.setItem(KEY,old),old)
  await p.reload()
  await p.evaluate(()=>{

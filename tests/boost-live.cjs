@@ -21,12 +21,13 @@ const info=()=>p.evaluate(()=>[screen,S.mood,S.sleep,S.energy,S.turn,S.boostUsed
 await p.evaluate(()=>{
  const p={mode:'child',horror:true,baby:'2026-01-02',mom:'',dad:'',name:'試験もも',gender:'女の子'}
  D={p,profileVersion:2,menuVersion:16,known:[],darkKnown:[],awards:[],ends:[],visits:0,total:0,intro:true,session:null,last:null,book:false,dailyKnown:[]}
- P=profile(p);buy(false,100);S.mood=3;S.odd=2;S.hintSeen=true;S.darkStory='visitor';save();go('play')
+ P=profile(p);buy(false,100);S.mood=31;S.streak=4;S.odd=2;S.hintSeen=true;S.darkStory='visitor';save();go('play')
 })
 console.log(await info())
 await p.locator('.choices button[onclick^="ask("]').first().tap({timeout:3000})
 console.log(await info())
 await p.waitForSelector('#lift',{timeout:5000})
+assert(await p.evaluate(()=>S.mood<30&&S.mood>0&&S.odd===2&&S.hintSeen))
 await shot('cry')
 const snapshot=()=>p.evaluate(()=>{const {mood,boostPending,boostReturnTurn,msg,who,...rest}=S;return JSON.stringify(rest)})
 const before=await snapshot()
@@ -57,6 +58,17 @@ assert(music.length===2&&music[1][2]>0)
 await p.waitForFunction(()=>sounds.some(x=>[7,8,11].includes(x[0])),null,{timeout:22000})
 await shot('result')
 await p.waitForFunction(()=>!rescuing)
+await p.evaluate(()=>{
+ const canvas=document.querySelector('.baby-art canvas')
+ const ctx=canvas.getContext('2d'),draw=ctx.drawImage
+ window.blinked=false
+ ctx.drawImage=function(img,x,y,...args){
+  if(img.width<100&&y>=70&&y<145)window.blinked=true
+  return draw.call(this,img,x,y,...args)
+ }
+})
+await p.waitForFunction(()=>window.blinked,null,{timeout:6500})
+assert(await p.evaluate(()=>document.querySelector('.baby-art canvas').dataset.pose==='normal'))
 await shot('rest');console.log(await info());assert.equal(before,await snapshot())
 const [score,log]=await p.evaluate(()=>[S.mood,S.talk81.length])
 assert(score>=15&&log===1)

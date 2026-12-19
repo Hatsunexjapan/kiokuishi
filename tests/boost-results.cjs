@@ -45,7 +45,8 @@ async function run(){
   const cue=soundtrack.cue
   soundtrack.cue=k=>{window.cues.push(k);cue(k)}
  })
- for(const raw of [0,10,20,50,100]){
+ const messages=['赤ちゃんは、何とも言えない顔をしている。','赤ちゃんは、ようやく泣きやんだ。','赤ちゃんは、少しほほえんでいる。','赤ちゃんは、うれしそうに笑っている。','赤ちゃんは、声をあげて笑っている。']
+ for(const raw of [0,10,20,30,40,50,60,70,80,90,100]){
   await p.evaluate(()=>{
    buy(false,100);go('play');Object.assign(S,{mood:0,trust:53,sleep:65,energy:43,pressure:2,streak:4,refusal:true,wish:'hold'})
    afterTurn()
@@ -60,10 +61,16 @@ async function run(){
   await p.waitForFunction(()=>!rescuing)
   const r=await p.evaluate(()=>{
    const {mood,msg,who,boostPending,boostReturnTurn,...other}=S
-   return [mood,JSON.parse(localStorage.getItem(KEY)).session.mood,cues.filter(k=>['zero','perfect','clear','off','rest'].includes(k)),before===JSON.stringify(other),document.querySelector('.boost-rest img:last-child').getAttribute('src')]
+   return [mood,JSON.parse(localStorage.getItem(KEY)).session.mood,cues.filter(k=>['zero','perfect','clear','off','rest'].includes(k)),before===JSON.stringify(other),S.msg,document.querySelector('.baby-art canvas')?.dataset.pose,document.querySelectorAll('.baby-art canvas').length]
   })
+  if(raw===0){
+   await p.evaluate(()=>setTab('care'))
+   await p.waitForFunction(()=>document.querySelector('.baby-art canvas')?.dataset.pose==='normal')
+   await p.evaluate(()=>careAct('diaper'))
+   assert(await p.evaluate(()=>S.turn!==S.boostReturnTurn&&document.querySelector('.baby-art canvas').dataset.cue===reaction80({s:S,d:D,action:S.last,expression:document.querySelector('.baby-art').dataset.expression,screen})))
+  }
   console.log(raw,r)
-  assert.deepEqual(r,[Math.max(15,raw),Math.max(15,raw),[raw===0?'zero':raw===100?'perfect':'clear','off','rest'],true,'baby-boost/assets/'+(raw>=80?'happy':raw>=50?'soft':'normal')+'.webp'])
+  assert.deepEqual(r,[Math.max(15,raw),Math.max(15,raw),[raw===0?'zero':raw===100?'perfect':'clear','off','rest'],true,messages[raw===0?0:raw<50?1:raw<80?2:raw<100?3:4],raw===100?'laugh':raw>=80?'happy':raw>=50?'soft':'normal',1])
  }
  await p.reload()
  assert(await p.evaluate(()=>{resume();return S.mood===100&&S.boostUsed&&!rescuing}))

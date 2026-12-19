@@ -1,4 +1,11 @@
 'use strict'
+function boostReturnMessage(raw){
+ if(raw===0)return '赤ちゃんは、何とも言えない顔をしている。'
+ if(raw<C.smileAt)return '赤ちゃんは、ようやく泣きやんだ。'
+ if(raw<C.happyAt)return '赤ちゃんは、少しほほえんでいる。'
+ if(raw<100)return '赤ちゃんは、うれしそうに笑っている。'
+ return '赤ちゃんは、声をあげて笑っている。'
+}
 function startBabyBoost(root,seed,round,complete){
 const $=s=>root.querySelector(s)
 const listeners=new AbortController()
@@ -54,8 +61,7 @@ function enter(next){
  }else if(phase==='off')soundtrack.cue('off')
  else if(phase==='lower')msg.textContent='そっとベッドに戻した。'
  else if(rest){
-  msg.textContent=g.rawScore===0?'赤ちゃんは、何とも言えない顔をしている。':
-   'ごきげん '+g.score+'　'+(g.score>=C.happyAt?'うれしそうに笑っている。':'泣きやんだ。')
+  msg.textContent=boostReturnMessage(g.rawScore)
   soundtrack.cue('rest')
  }
 }
