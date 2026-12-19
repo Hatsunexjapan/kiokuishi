@@ -1,7 +1,7 @@
 'use strict'
 // 実機調整用。距離はLCD内の描画座標、時間は秒。
 const settings=Object.freeze({
- duration:15, speed:84, boostAt:.66, ratio:1.7, halfWidth:54,
+ duration:15, speed:84, collectionShare:.70, ratio:2, halfWidth:54,
  lookAhead:0.70,terrainScale:1,heartOffset:28,
  reactionTime:.25,heartHalfSize:12,
  vertical:92, response:13, radius:11, pickup:11, hearts:10,
@@ -14,7 +14,7 @@ const C=settings
 // above y=26 and below y=190, before the MOOD gauge.
 const viewDistance=Math.round((260-56)*C.lookAhead)
 const amplitude=Math.min(C.terrainScale,(78-C.halfWidth)/27)
-const split=C.duration/(1+(1/C.boostAt-1)/C.ratio)
+const split=C.duration*C.collectionShare
 const distance=t=>C.speed*(Math.min(split,t)+Math.max(0,t-split)*C.ratio)
 const end=distance(C.duration)
 function randomSequence(n){
@@ -28,7 +28,8 @@ const terrain={
  teeth:[[.125,-9],[.375,9],[.625,-9],[.875,9],[1,0]],
  zigzag:[[.25,27],[.75,-27],[1,0]],
  straight:[[1,0]],
- sprint:[[.1,12],[.3,-13],[.5,14],[.7,-13],[.9,12],[1,0]]
+ // Rounded opening turns, then sharper alternating bends.
+ sprint:[[.12,22],[.34,-24],[.5,23],[.64,-21],[.76,19],[.89,-22],[1,0]]
 }
 function shuffled(items,rand){
  for(let i=items.length-1;i>0;i--){
@@ -47,7 +48,7 @@ function candidate(rand){
   const start=i===6?split:.55+i*span
   const length=i===6?C.duration-split:span
   for(const [fraction,dy] of terrain[name]){
-   knots.push([distance(start+fraction*length),108+dy*scale,name==='wave'])
+   knots.push([distance(start+fraction*length),108+dy*scale,name==='wave'||(name==='sprint'&&fraction<=.34)])
   }
  })
  function center(x){
@@ -61,7 +62,8 @@ function candidate(rand){
  // Two forgiving central pickups, four above and four below.
  const sides=shuffled(Array.from({length:C.hearts-1},(_,i)=>i===0?0:i%2?1:-1),rand)
  const hearts=Array.from({length:C.hearts},(_,i)=>{
-  const time=(i+.8+rand()*.15)*C.duration/(C.hearts+.45)
+  // Leave a short recovery interval between the final pickup and speed-up.
+  const time=(i+1+(rand()-.5)*.07)*split/(C.hearts+.60)
   const x=distance(time),offset=i?sides[i-1]*C.heartOffset:0
   return {time,x,y:center(x)+offset,offset,taken:false}
  })
@@ -129,7 +131,7 @@ function step(g,held,dt,emit){
   if(side!==g.contact)emit('hit',changeMood(g,-C.delta),axis+side*C.halfWidth)
   g.contact=side
  }else if(Math.abs(offset)<limit-C.releaseGap)g.contact=0
- for(const h of g.hearts){
+ if(g.time<split)for(const h of g.hearts){
   if(!h.taken&&Math.hypot(h.x-g.x,h.y-g.y)<=C.pickup){
    h.taken=true;h.at=g.time;emit('heart',changeMood(g,C.delta),h.y)
   }

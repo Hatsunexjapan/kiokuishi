@@ -204,7 +204,7 @@ function lcdScene(){
    if(g.time<split+1.12)text('SPEED UP!!',142,47,26)
   }
   if(end-g.x<260-px)flag(px+end-g.x,144)
-  for(const h of g.hearts){
+  if(g.time<split)for(const h of g.hearts){
    const age=g.time-h.at
    if(h.taken&&age>.28)continue
    const frame=h.taken?(age<.11?2:3):Math.floor(clock*4)%2
