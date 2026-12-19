@@ -116,7 +116,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
 .scene{background:#100e11!important;isolation:isolate;container-type:size}
 #cg{object-fit:contain;image-rendering:auto}
 @container (min-aspect-ratio:6/5) and (max-aspect-ratio:177/100){#cg{object-fit:cover}}
-#prompt{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;background:#07060760;gap:7px;color:#fff8ed;text-shadow:0 1px 5px #100;font-size:clamp(13px,4vw,18px)}
+#prompt{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;padding-top:26cqh;gap:7px;color:#fff8ed;text-shadow:0 1px 4px #100,0 0 6px #100;font-size:clamp(13px,4vw,18px)}
 #prompt button,#retry{border-radius:5px;border:1px solid #b4a691;color:#f1e4d3;background:#282521f5;padding:8px 26px;font-size:15px}
 #retry{margin-left:auto;font-size:12px;padding:6px 10px;white-space:nowrap}
 #lcd{background:#071e0f;object-fit:contain}
@@ -125,7 +125,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
 #boost img{width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
 #boost.down:after{content:"";position:absolute;inset:14% 6% 26%;background:url(assets/button.png) center 35%/113.64% 166.67%;image-rendering:pixelated;filter:brightness(.76);transform:translateY(4%)}
 .dialog.lcd{font:clamp(12px,3.4vw,15px)/1.6 Dot,monospace;color:#e7f592;background:#071e0f;border-color:#90a945;white-space:pre-line;justify-content:center;text-align:center}
-@media(max-height:500px){.dialog.lcd{font-size:11px}#prompt{display:flex;align-items:center;font-size:12px}#prompt button{font-size:12px;padding:3px 9px}}
+@media(max-height:500px){.dialog.lcd{font-size:11px}#prompt{display:flex;align-items:center;font-size:12px;padding-top:0}#prompt button{font-size:12px;padding:3px 9px}}
 </style>
 <body data-screen="play"><main><div class="playframe">
 <div class="playtop"><div class="babyname"><small>深夜・寝室</small><b id="name"></b><small>生後6ヶ月</small></div></div>

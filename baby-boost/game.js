@@ -98,12 +98,47 @@ window.onkeyup=e=>{if(e.code==='Space'&&owner==='key')release()}
 window.onblur=release
 boost.oncontextmenu=e=>e.preventDefault()
 const ease=v=>v*v*(3-2*v)
+// Intro only. The extra rows below the 760×428 camera retain the original
+// toes when the crying cel is lifted. The room and camera never move.
+function drawPickup(){
+ const reach=phase==='cry'?0:phase==='reach'?ease(elapsed/C.reach):1
+ const t=phase==='lift'?Math.min(1,elapsed/C.lift):phase==='swirl'?1:0
+ const grip=ease(Math.min(1,t/.34))
+ const lift=ease(Math.max(0,(t-.24)/.76))
+ const dy=-Math.round(32*lift)
+ cg.drawImage(images.cryIntro,0,dy)
+ if(!reach)return
+ for(const side of [-1,1]){
+  cg.save()
+  // Rotate around each thumb as the hands come under the arms.
+  cg.translate(380+side*(102-49*grip+155*(1-reach)),273-9*grip+dy+205*(1-reach))
+  cg.rotate(side*grip*.39)
+  const hand=side<0?images.left:images.right
+  const x=side<0?-269:-459
+  // Extend only the cuff below the wrist so its cut edge stays off camera.
+  cg.drawImage(hand,0,466,916,86,x,92,728,104)
+  cg.drawImage(hand,0,0,916,466,x,-277,728,370)
+  cg.restore()
+ }
+}
 function colorScene(){
- const p=phase==='lift'?Math.min(1,elapsed/C.lift):phase==='lower'?Math.max(0,1-elapsed/C.lift):phase==='swirl'?1:0
- const reach=phase==='reach'?ease(elapsed/C.reach):phase==='lower'?Math.min(1,p*3):['cry','rest'].includes(phase)?0:1
- const returning=['lower','rest'].includes(phase)
- const face=returning?(g.score>=C.happyAt?'happy':g.score>=C.smileAt?'soft':'normal'):reach>.92?'puzzled':'cry19'
  cg.drawImage(images.room,0,0)
+ if(phase==='lower'||phase==='rest')drawReturn()
+ else drawPickup()
+ if(phase==='swirl'){
+  const u=elapsed/C.swirl
+  cg.fillStyle='black'
+  for(let y=0;y<428;y+=9)for(let x=0;x<760;x+=9){
+   const a=(x-380)/380,b=(y-214)/214,r=Math.hypot(a,b)
+   const spiral=(Math.atan2(b,a)/Math.PI*1.5+r*1.7+5)%1
+   if(.5*r/1.42+.5*spiral<u*1.08)cg.fillRect(x,y,9,9)
+  }
+ }
+}
+function drawReturn(){
+ const p=phase==='lower'?Math.max(0,1-elapsed/C.lift):0
+ const reach=phase==='lower'?Math.min(1,p*3):0
+ const face=g.score>=C.happyAt?'happy':g.score>=C.smileAt?'soft':'normal'
  const mix=ease(Math.min(1,Math.max(0,(p-.29)*4)))
  if(mix<1){
   cg.drawImage(images[face],0,-p*42)
@@ -115,15 +150,6 @@ function colorScene(){
   cg.globalAlpha=mix
   cg.drawImage(images.lifted,12,3+(1-ease(p))*32,736,451)
   cg.globalAlpha=1
- }
- if(phase==='swirl'){
-  const u=elapsed/C.swirl
-  cg.fillStyle='black'
-  for(let y=0;y<428;y+=9)for(let x=0;x<760;x+=9){
-   const a=(x-380)/380,b=(y-214)/214,r=Math.hypot(a,b)
-   const spiral=(Math.atan2(b,a)/Math.PI*1.5+r*1.7+5)%1
-   if(.5*r/1.42+.5*spiral<u*1.08)cg.fillRect(x,y,9,9)
-  }
  }
 }
 const [ink,olive,lime,lit]=['#071e0f','#365429','#90a945','#e7f592']
@@ -273,6 +299,9 @@ async function load(){
   img.src='assets/'+name+(i<9?'.webp':'.png')
   await img.decode();images[name]=img
  }))
+ images.cryIntro=new Image()
+ images.cryIntro.src='assets/cry-intro.png'
+ await images.cryIntro.decode()
  await document.fonts.load('16px Dot')
  enter('cry');requestAnimationFrame(frame)
 }
