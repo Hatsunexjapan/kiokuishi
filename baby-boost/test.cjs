@@ -48,9 +48,10 @@ const result=await p.evaluate(()=>{
   if(run.sections.at(-1)!=='sprint'||new Set(run.sections).size!==7)throw Error('terrain')
   orders.add(run.sections.join())
   for(let x=0;x<=Math.ceil(end);x++){
-   const axis=run.center(x)
-   top=Math.min(top,Math.round((axis-C.halfWidth)/2)*2-3)
-   bottom=Math.max(bottom,Math.round((axis+C.halfWidth)/2)*2+3)
+   const axis=run.center(x),half=halfWidthAt(x)
+   if(Math.abs(half-(x<882?54:35.1))>1e-9)throw Error('rail width')
+   top=Math.min(top,Math.round((axis-half)/2)*2-3)
+   bottom=Math.max(bottom,Math.round((axis+half)/2)*2+3)
   }
   if(run.hearts.length!==10)throw Error('heart count')
   for(const [i,h] of run.hearts.entries()){
@@ -85,6 +86,15 @@ const result=await p.evaluate(()=>{
  if(lastPickup>=split||minSpacing<.90)throw Error("heart timing")
  if(top<25||bottom>=191||maxAhead>2||minLead<.9)throw Error('unsafe layout or visibility')
  console.log(JSON.stringify({histogram,defended,lastPickup,minSpacing,orders:orders.size,minLead,maxAhead,top,bottom}))
+ // The same 30px offset fits before the gate and hits either wall after it.
+ for(const side of [-1,1]){
+  const gate=newRun(57,0)
+  gate.score=100;gate.time=split-.012;gate.y=108+side*30
+  step(gate,false,.008,()=>{})
+  if(gate.score!==100)throw Error('early narrowing')
+  step(gate,false,.008,()=>{})
+  if(gate.score!==90||gate.contact!==side)throw Error('late narrowing')
+ }
  const sprint=newRun(57,0)
  sprint.time=split;sprint.score=100;sprint.y=52
  step(sprint,true,1/120,()=>{})

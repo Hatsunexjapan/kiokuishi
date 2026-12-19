@@ -181,7 +181,8 @@ function lcdScene(){
  const px=260-viewDistance
  for(let i=0;i<49;i++){
   const x=(i*127+1000-clock*4%250)%250+12,y=30+i*67%153
-  if(!done&&Math.abs(y-g.center(g.x+x-px))<C.halfWidth+10)continue
+  const u=g.x+x-px
+  if(!done&&Math.abs(y-g.center(u))<halfWidthAt(u)+10)continue
   rect(x,y,2,2,lime)
   if(i%5===0){rect(x-2,y,6,1,lit);rect(x,y-2,1,6,lit)}
  }
@@ -190,7 +191,13 @@ function lcdScene(){
   if(!done&&u>end)continue
   const mid=done?155+8*Math.sin(x/30):g.center(u)
   for(const d of done?[0]:[-1,1]){
-   const y=Math.round((mid+d*C.halfWidth)/2)*2
+   const y=Math.round((mid+d*halfWidthAt(u))/2)*2
+   // Join the two rail widths at the speed gate.
+   if(!done&&u>=sprintStart&&u-2<sprintStart){
+    const outer=Math.round((mid+d*C.halfWidth)/2)*2
+    const top=Math.min(outer,y),height=Math.abs(outer-y)
+    rect(x,top,3,height,olive);rect(x,top,2,height,lit)
+   }
    rect(x,y-3,2,7,olive);rect(x,y-2,2,5,lime);rect(x,y-2,2,2,lit)
   }
  }

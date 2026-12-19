@@ -1,7 +1,7 @@
 'use strict'
 // 実機調整用。距離はLCD内の描画座標、時間は秒。
 const settings=Object.freeze({
- duration:15, speed:84, collectionShare:.70, ratio:2, halfWidth:54,
+ duration:15, speed:84, collectionShare:.70, ratio:2, halfWidth:54, sprintWidthRatio:.65,
  lookAhead:0.70,terrainScale:1,heartOffset:28,
  reactionTime:.25,heartHalfSize:12,
  vertical:92, response:13, radius:11, pickup:11, hearts:10,
@@ -17,6 +17,8 @@ const amplitude=Math.min(C.terrainScale,(78-C.halfWidth)/27)
 const split=C.duration*C.collectionShare
 const distance=t=>C.speed*(Math.min(split,t)+Math.max(0,t-split)*C.ratio)
 const end=distance(C.duration)
+const sprintStart=distance(split)
+const halfWidthAt=x=>x<sprintStart?C.halfWidth:C.halfWidth*C.sprintWidthRatio
 function randomSequence(n){
  return ()=>((n=Math.imul(1664525,n)+1013904223>>>0)/4294967296)
 }
@@ -124,11 +126,11 @@ function step(g,held,dt,emit){
  if(prev<split&&g.time>=split)emit('speed')
  g.v+=((held?-C.vertical:C.vertical)-g.v)*(1-Math.exp(-dt*C.response))
  g.y+=g.v*dt
- const axis=g.center(g.x),limit=C.halfWidth-C.radius
+ const axis=g.center(g.x),half=halfWidthAt(g.x),limit=half-C.radius
  const offset=g.y-axis,side=Math.sign(offset)
  if(Math.abs(offset)>=limit){
   g.y=axis+side*limit
-  if(side!==g.contact)emit('hit',changeMood(g,-C.delta),axis+side*C.halfWidth)
+  if(side!==g.contact)emit('hit',changeMood(g,-C.delta),axis+side*half)
   g.contact=side
  }else if(Math.abs(offset)<limit-C.releaseGap)g.contact=0
  if(g.time<split)for(const h of g.hearts){
