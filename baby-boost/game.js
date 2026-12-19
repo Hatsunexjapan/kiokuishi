@@ -42,7 +42,6 @@ function enter(next){
   for(const b of section.children)b.disabled=!rest
  }
  if(phase==='cry'){
-  cryStart=clock
   soundtrack.reset()
   $('#mood').style.width='0%'
   msg.textContent='赤ちゃんが泣き出した。'
@@ -95,59 +94,6 @@ window.onkeyup=e=>{if(e.code==='Space'&&owner==='key')release()}
 window.onblur=release
 boost.oncontextmenu=e=>e.preventDefault()
 const ease=v=>v*v*(3-2*v)
-// cry19 already has closed eyes. Keep the same cel, including its silhouette.
-// Sample each opaque detail from the original every time, never the last frame.
-function cryingMotion(image){
- const cel=document.createElement('canvas')
- cel.width=image.width;cel.height=image.height
- const ctx=cel.getContext('2d',{willReadFrequently:true})
- ctx.drawImage(image,0,0)
- function detail(cx,cy,rx,ry,move){
-  const w=2*rx+1,h=2*ry+1,x0=cx-rx,y0=cy-ry
-  const src=ctx.getImageData(x0,y0,w,h).data,out=ctx.createImageData(w,h)
-  out.data.set(src)
-  const samples=[]
-  // Same smooth falloff as breath16 in the main CG. No movement at the edge.
-  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
-   const u=(x-rx)/rx,v=(y-ry)/ry,r=1-u*u-v*v
-   if(r<=0)continue
-   const [dx,dy]=move(u,v)
-   samples.push({x,y,index:4*(y*w+x),dx:dx*r*r,dy:dy*r*r})
-  }
-  let previous=0
-  return amount=>{
-   if(previous===amount)return
-   previous=amount
-   for(const {x,y,index,dx,dy} of samples){
-    const sx=x+amount*dx,sy=y+amount*dy
-    const ix=Math.floor(sx),iy=Math.floor(sy),fx=sx-ix,fy=sy-iy
-    const a=4*(iy*w+ix),b=a+4*w
-    for(let c=0;c<3;c++){
-     const top=src[a+c]*(1-fx)+src[a+c+4]*fx
-     const bottom=src[b+c]*(1-fx)+src[b+c+4]*fx
-     out.data[index+c]=top*(1-fy)+bottom*fy
-    }
-   }
-   ctx.putImageData(out,x0,y0)
-  }
- }
- const chest=detail(381,276,65,63,u=>[-4.1*u,3.6])
- const lips=detail(385,171,32,23,(u,v)=>[2*u,3.2*(1+v)])
- const squeeze=(u,v)=>[0,1.2+3.6*v]
- const left=detail(351,111,25,16,squeeze),right=detail(408,105,25,16,squeeze)
- const wave=t=>(1-Math.cos(t*2*Math.PI))/2
- return t=>{
-  chest(wave(t/3.7))
-  lips(wave(t/.86+.06*Math.sin(5*t))*(.72+.28*wave(t/2.3))+.12*wave(t/.19))
-  // Brief squeeze, slower release. Keep time continuous across pickup phases.
-  const cycle=t%9.8
-  const dt=cycle-(cycle<3 ? .92 : cycle<6 ? 4.3 : 7.15)
-  const blink=dt<0||dt>.32?0:dt<.11?ease(dt/.11):ease((.32-dt)/.21)
-  left(blink);right(blink)
-  return cel
- }
-}
-let cryingCel,cryStart
 // Intro only. The extra rows below the 760×428 camera retain the original
 // toes when the crying cel is lifted. The room and camera never move.
 function drawPickup(){
@@ -156,7 +102,7 @@ function drawPickup(){
  const grip=ease(Math.min(1,t/.34))
  const lift=ease(Math.max(0,(t-.24)/.76))
  const dy=-Math.round(32*lift)
- cg.drawImage(cryingCel(clock-cryStart),0,dy)
+ cg.drawImage(images.cryIntro,0,dy)
  if(!reach)return
  for(const side of [-1,1]){
   cg.save()
@@ -350,7 +296,6 @@ async function load(){
  images.cryIntro=new Image()
  images.cryIntro.src='assets/cry-intro.png'
  await images.cryIntro.decode()
- cryingCel=cryingMotion(images.cryIntro)
  await document.fonts.load('16px Dot')
  enter('cry');requestAnimationFrame(frame)
 }
