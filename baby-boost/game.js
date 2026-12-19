@@ -42,6 +42,7 @@ function enter(next){
   for(const b of section.children)b.disabled=!rest
  }
  if(phase==='cry'){
+  cryStart=clock
   soundtrack.reset()
   $('#mood').style.width='0%'
   msg.textContent='赤ちゃんが泣き出した。'
@@ -94,15 +95,25 @@ window.onkeyup=e=>{if(e.code==='Space'&&owner==='key')release()}
 window.onblur=release
 boost.oncontextmenu=e=>e.preventDefault()
 const ease=v=>v*v*(3-2*v)
-// Intro only. The extra rows below the 760×428 camera retain the original
-// toes when the crying cel is lifted. The room and camera never move.
+// The reference holds each cel for 18, 12, 12, 25 and 24 ticks at 30 fps.
+// The render clock spans all pickup phases and pauses while hidden.
+let cryStart=0
+function cryFrame(seconds){
+ const tick=Math.floor(seconds*30+1e-8)%91
+ if(tick>=18&&tick<30)return 1
+ if(tick>=42&&tick<67)return 2
+ return 0
+}
 function drawPickup(){
  const reach=phase==='cry'?0:phase==='reach'?ease(elapsed/C.reach):1
  const t=phase==='lift'?Math.min(1,elapsed/C.lift):phase==='swirl'?1:0
  const grip=ease(Math.min(1,t/.34))
  const lift=ease(Math.max(0,(t-.24)/.76))
  const dy=-Math.round(32*lift)
- cg.drawImage(images.cryIntro,0,dy)
+ if(images.cryTears){
+  const cel=cryFrame(clock-cryStart)
+  cg.drawImage(images.cryTears,724*cel,0,724,724,162,-4+dy,434,434)
+ }else cg.drawImage(images.cryIntro,0,dy)
  if(!reach)return
  for(const side of [-1,1]){
   cg.save()
@@ -286,7 +297,20 @@ function frame(now){
  last=now;requestAnimationFrame(frame)
 }
 document.onvisibilitychange=()=>{release();last=undefined}
+async function loadCrySheet(){
+ const sheet=new Image()
+ sheet.src='assets/cry-motion-tears.png'
+ let timer
+ try{
+  const ready=sheet.decode().then(()=>sheet.naturalWidth===2172&&sheet.naturalHeight===724)
+  const timeout=new Promise(resolve=>{timer=setTimeout(()=>resolve(false),4000)})
+  if(await Promise.race([ready,timeout]))images.cryTears=sheet
+ }catch{
+  // Keep the original still for the entire session if decoding fails.
+ }finally{clearTimeout(timer)}
+}
 async function load(){
+ const sheetReady=loadCrySheet()
  const assets='room cry19 happy soft normal puzzled left right lifted logo panel faces hearts mascot button'.split(' ')
  await Promise.all(assets.map(async (name,i)=>{
   const img=new Image()
@@ -295,7 +319,7 @@ async function load(){
  }))
  images.cryIntro=new Image()
  images.cryIntro.src='assets/cry-intro.png'
- await images.cryIntro.decode()
+ await Promise.all([images.cryIntro.decode(),sheetReady])
  await document.fonts.load('16px Dot')
  enter('cry');requestAnimationFrame(frame)
 }
