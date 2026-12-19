@@ -27,7 +27,7 @@ async function run(){
    update(C.result);update(C.black+C.crt);elapsed=C.lift
   }
   `
-  return r.fulfill({contentType:'application/javascript',body:fs.readFileSync(file,'utf8').replace('load().catch(err=>{',probe+'load().catch(err=>{')})
+  return r.fulfill({contentType:'application/javascript',body:fs.readFileSync(file,'utf8').replace("enter('cry')\ncolorScene()",probe+"enter('cry')\ncolorScene()")})
  })
  await p.goto('https://test.invalid/kioku_boost.html')
  await p.evaluate(()=>{

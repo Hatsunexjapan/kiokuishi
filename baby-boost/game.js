@@ -6,24 +6,105 @@ function boostReturnMessage(raw){
  if(raw<100)return '赤ちゃんは、うれしそうに笑っている。'
  return '赤ちゃんは、声をあげて笑っている。'
 }
-function startBabyBoost(root,seed,round,complete){
+// Share the same decoded assets across turns, tabs and subsequent nights.
+const boostAssets=(()=>{
+ let pending,scheduled=false
+ async function image(file){
+  const img=new Image()
+  img.decoding='async'
+  img.fetchPriority='low'
+  img.src='baby-boost/assets/'+file
+  await img.decode()
+  return img
+ }
+ async function load(){
+  const images={}
+  const files=[
+   'room.webp','left.webp','right.webp','logo.png','panel.png','faces.png',
+   'hearts.png','mascot.png','button.png','normal.webp','soft.webp','happy.webp'
+  ]
+  // Limit concurrent image decodes while the main CG is animating.
+  async function worker(){
+   while(files.length){
+    const file=files.shift()
+    images[file.split('.')[0]]=await image(file)
+   }
+  }
+  await Promise.all([worker(),worker(),document.fonts.load('16px Dot')])
+  return images
+ }
+ function prepare(){
+  if(!pending){
+   const sheet=image('cry-motion-tears.png').then(img=>
+    img.naturalWidth===2172&&img.naturalHeight===724?img:null
+   ).catch(()=>null)
+   const required=load().catch(err=>{pending=null;throw err})
+   pending={sheet,required}
+  }
+  return pending
+ }
+ function schedule(eligible){
+  if(scheduled||pending)return
+  scheduled=true
+  requestAnimationFrame(()=>{
+   const run=()=>{
+    scheduled=false
+    if(eligible())prepare().required.catch(()=>{}) // retry on demand
+   }
+   if(window.requestIdleCallback)window.requestIdleCallback(run,{timeout:1000})
+   else setTimeout(run,50)
+  })
+ }
+ async function ready(){
+  const {sheet,required}=prepare()
+  let timer
+  try{
+   // The approved fallback deadline starts at activation, not at preload.
+   const timeout=new Promise(resolve=>{timer=setTimeout(()=>resolve(null),4000)})
+   const [images,cryTears]=await Promise.all([required,Promise.race([sheet,timeout])])
+   if(cryTears)return {...images,cryTears}
+   return {...images,cryIntro:await image('cry-intro.png')}
+  }finally{clearTimeout(timer)}
+ }
+ return {schedule,ready}
+})()
+
+async function startBabyBoost(root,seed,round,complete,prepareScene){
+ root.inert=true
+ let images
+ try{
+  images=await boostAssets.ready()
+ }catch(err){
+  console.error(err)
+  root.inert=false
+  complete(C.goalFloor,'赤ちゃんは泣きやんだ。')
+  return
+ }
+ // Replace the live scene and paint the first frame in the same task.
+ prepareScene()
+ mountBabyBoost(root,seed,round,complete,images)
+ root.inert=false
+}
+function mountBabyBoost(root,seed,round,complete,images){
 const $=s=>root.querySelector(s)
 const listeners=new AbortController()
 const options={signal:listeners.signal}
 $('.playframe').classList.add('boost-active')
 $('.scene').innerHTML='<canvas id="cg" width="760" height="428"></canvas><canvas hidden id="lcd" width="396" height="238"></canvas><div id="prompt" hidden><span>赤ちゃんが泣いてしまった</span><button id="lift">抱き上げる</button></div>'
 $('.dialog').className='dialog'
-$('.dialog').innerHTML='<span id="message">読み込み中…</span>'
+$('.dialog').innerHTML='<span id="message"></span>'
 const choices=$('.choices'),deck=document.createElement('div')
 deck.className='deck'
 choices.replaceWith(deck);deck.append(choices)
-deck.insertAdjacentHTML('beforeend','<button id="boost" hidden aria-label="BOOST"><img src="baby-boost/assets/button.png" alt="BOOST"></button>')
+deck.insertAdjacentHTML('beforeend','<button id="boost" hidden aria-label="BOOST"></button>')
+images.button.alt='BOOST'
+$('#boost').append(images.button)
 for(const section of root.querySelectorAll('.tabs,.choices,.playfoot')){
  section.inert=true
  for(const b of section.querySelectorAll('button'))b.disabled=true
 }
 const cg=$('#cg').getContext('2d'),lcd=$('#lcd').getContext('2d')
-const boost=$('#boost'),msg=$('#message'),images={}
+const boost=$('#boost'),msg=$('#message')
 let phase='loading',elapsed=0,clock=0,g,owner=null
 let effects=[],faceUntil=0,reaction=0
 function release(){
@@ -292,41 +373,14 @@ function frame(now){
  if(!document.hidden)update(Math.max(0,Math.min(.1,(now-(last??now))/1000)))
  if(phase==='rest'){
   listeners.abort()
+  images.button.remove() // The shared image must not retain the detached game UI.
   complete(g.score,msg.textContent)
   return
  }
  last=now;requestAnimationFrame(frame)
 }
 document.addEventListener('visibilitychange',()=>{release();last=undefined},options)
-async function loadCrySheet(){
- const sheet=new Image()
- sheet.src='baby-boost/assets/cry-motion-tears.png'
- let timer
- try{
-  const ready=sheet.decode().then(()=>sheet.naturalWidth===2172&&sheet.naturalHeight===724)
-  const timeout=new Promise(resolve=>{timer=setTimeout(()=>resolve(false),4000)})
-  if(await Promise.race([ready,timeout]))images.cryTears=sheet
- }catch{
-  // Keep the original still for the entire session if decoding fails.
- }finally{clearTimeout(timer)}
-}
-async function load(){
- const sheetReady=loadCrySheet()
- const assets='room cry19 happy soft normal puzzled left right lifted logo panel faces hearts mascot button'.split(' ')
- await Promise.all(assets.map(async (name,i)=>{
-  const img=new Image()
-  img.src='baby-boost/assets/'+name+(i<9?'.webp':'.png')
-  await img.decode();images[name]=img
- }))
- images.cryIntro=new Image()
- images.cryIntro.src='baby-boost/assets/cry-intro.png'
- await Promise.all([images.cryIntro.decode(),sheetReady])
- await document.fonts.load('16px Dot')
- enter('cry');requestAnimationFrame(frame)
-}
-load().catch(err=>{
- console.error(err)
- listeners.abort()
- complete(C.goalFloor,'赤ちゃんは泣きやんだ。')
-})
+enter('cry')
+colorScene()
+requestAnimationFrame(frame)
 }

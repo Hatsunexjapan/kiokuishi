@@ -796,7 +796,11 @@ case'intro':{let [a,b]=(D.p.mode==='self'?selfIntro:intro)[introStep];h=`<h2>${a
 case'home':{let self=D.p.mode==='self',[a,b]=homeSteps()[introStep];h=`<h2>${a}</h2>${scene(dreamRepeat()?introStep===0?stone():baby():self&&introStep<3?stone():introStep===2?stone():baby(),self&&(dreamRepeat()?introStep>=1:introStep>=2)?'dream-scene':'')}${dialog(b)}${btn(introStep===homeSteps().length-1?'もう少し話してみる':'次へ','nextHome()','primary')}`;break}
 case'shop':{let price=normalPrice(),blackPrice=shopStage>=5?100000:shopStage>=4?300000:666666;let greet=D.last==='sleep'?'昨夜は、よく眠っていましたねぇ。':Object.hasOwn(darkRoutes,D.last)?'お部屋に、誰かいらっしゃいましたか？':D.last==='full'?'……たった一つで？ きっと、あの子はあなたに話したかったんでしょうねぇ。':'おやおや。またいらっしゃったんですねぇ。';let lines=[`「${greet} 今日は${yen(price)}になります。」`,'「もう少し良いもの、ですか……？ さあ、どうでしょうねぇ。」','「……仕方ありませんねぇ。こちらは普段、お客様にはお見せしないものなんですが。\nこちらでしたら、何度も足を運んでいただく必要はなくなるかもしれませんねぇ。」','「普段は出していませんからねぇ。それだけの価値があるものですよ。」','「…………。まあ、何度も来ていただいていますからねぇ。少しお安くしましょう。」','「……りょうしゅうしょ？」\n老婆はしばらく黙り込んだ。\n「……10万円で結構です。」'];h=`<small>駅前の露店　来店${D.visits+1}回目</small>${scene(granny())}${dialog(lines[shopStage],'老婆')}${shopStage>=2?`<div class="panel center"><small>黒いきおく石</small>${shopStage>=4?`<div class="oldprice">${yen(shopStage===4?666666:300000)}</div>`:''}<div class="price">${yen(blackPrice)}</div></div>`:''}${btn(shopStage>=2?'黒い石を購入する　'+yen(blackPrice):'普通に石を買う　'+yen(price),`buy(${shopStage>=2},${shopStage>=2?blackPrice:price})`,'primary')}${shopStage<5&&D.visits>=1?btn(shopQ[shopStage],'haggle()'):''}${shopStage>=2?btn('普通の石を買う　'+yen(price),`buy(false,${price})`,'sub'):''}${shopStage===0?btn('もう石は買わない','quit()','sub'):''}`;break}
 case'bought':h=`<h2>${S.black?'黒いきおく石':'きおく石'}を手に入れた。</h2>${scene(stone(S.black))}${dialog(S.black?'「今夜は、ゆっくりお話しできるといいですねぇ。」\n石は、不思議なほど冷たかった。'+(S.price===100000?'\n結局、領収書はもらえなかった。':''):'石は、かすかに温かかった。')}${D.p.mode==='self'&&D.visits===1?dialog('「枕元に置いて、眠ってください。」'):''}${btn(D.p.mode==='self'?'枕元に置いて眠る':'家に帰る','enterPurchasedStone()','primary')}`;break;
-case'play':{h=playHTML();break}
+case'play':{
+ h=playHTML();
+ if(canWarmBoost())boostAssets.schedule(canWarmBoost);
+ break
+}
 case'oldplay':{let q=questions();h=`<header><span>深夜　${esc(D.p.name)}・生後6ヶ月</span><span>石 ${D.visits}個目</span></header>${scene(baby(),S.black?'dark':'')}<div class="stats" ${S.black?'style="display:none"':''}><div><small>ごきげん</small><div class="bar"><i style="width:${S.mood}%"></i></div></div><div><small>${S.sleep>=82?"眠気・もうすぐ眠りそう":"眠気"}</small><div class="bar sleep"><i style="width:${S.sleep}%"></i></div></div></div>${dialog(S.msg,S.who)}${S.mode==='questions'?`<div class="panel"><small>何を聞こう？</small>${S.qoffers.length?S.qoffers.map(i=>btn(i>=200?dailyQuestion(i-200):i>=100?darkQs[i-100][0]:q[i][0],`ask(${i})`)).join(''):'<p class="muted">今は、聞きたいことが思い浮かばない。</p>'}${btn('戻る','closeQuestions()','sub')}</div>`:`<div class="grid">${S.offers.map(k=>k==='milk'&&S.milk?'<button disabled>ミルクをあげた</button>':btn(actionDefs[k][0],`act('${k}')`)).join('')}</div>${btn('お話を聞く','openQuestions()','primary')}`}<div class="grid">${btn('きおく帳',"nav('notebook')",'sub')}${btn('今日はここまで',"voluntaryStop()",'sub')}</div>${btn('タイトルへ（セーブ）',"go('title')",'sub')}`;break}
 case'closing':h=closingHTML();break;
 case'morning':h=`<div class="ending-dissolve ${D.p.mode==='self'?'dream':'night'}"><h2>翌朝</h2>${scene(stone(false),'spent')}${dialog(D.p.mode==='self'?'小さな自分に、おやすみと伝えた。\nふわりと姿が消えて、目が覚めた。\n枕元の石は光を失っていた。':'まだ話せる気がしたけれど、今夜はもう眠ることにした。\n翌朝、きおく石は光を失い、ただの石になっていた。')}${btn('きおくを振り返る','morningResult()','primary')}</div>`;break;
@@ -1263,6 +1267,9 @@ function recoverRescue(){
  S.boostReturnTurn=S.turn;
 }
 recoverRescue();
+function canWarmBoost(){
+ return screen==='play'&&!rescuing&&S&&!S.black&&!S.end&&!S.boostUsed&&!S.boostPending&&S.odd<5;
+}
 function startRescue(){
  const threshold=D.visits===1?30:0;
  if(rescuing||screen!=='play'||S.black||!(S.mood<=threshold)||S.boostUsed||S.boostPending||
@@ -1273,8 +1280,6 @@ function startRescue(){
  S.boostUsed=true;S.boostPending=true;
  if(!save()){delete S.boostUsed;delete S.boostPending;return false}
  rescuing=true;
- performer80.sync(null);
- app.innerHTML=playHTML();
  const seed=hash(D.p.baby+D.p.name);
  startBabyBoost(app,seed,D.visits-1,(score,message)=>{
   if(S!==night||!rescuing||!night.boostPending)return;
@@ -1282,8 +1287,11 @@ function startRescue(){
   night.msg=message;night.who='';
   rescuing=false;
   save();render();
+ },()=>{
+  performer80.sync(null);
+  app.innerHTML=playHTML();
+  fitScreen();
  });
- fitScreen();
  return true;
 }
 if(D){if(D.menuVersion!==15&&D.menuVersion!==16){D.pastLines??=Object.fromEntries((D.known||[]).filter(i=>i!==13||!D.legacyNameMemory).map(i=>[i,oldQuestions065()[i]?.[1]]).filter(([i,v])=>v!=null));}D.menuVersion=16;init051();if(S){grantDarkReserve();S.mode=['actions','speech','care'].includes(S.mode)?S.mode:'today';S.grounding=false;rollActions();}save();}
