@@ -1,0 +1,268 @@
+'use strict'
+const $=s=>document.querySelector(s)
+const cg=$('#cg').getContext('2d'),lcd=$('#lcd').getContext('2d')
+const boost=$('#boost'),msg=$('#message'),images={}
+let phase='loading',elapsed=0,clock=0,round=0,g,owner=null,audio
+let effects=[],faceUntil=0,reaction=0
+const baby={name:'もも',seed:57}
+$('#name').textContent=baby.name
+const questions=['何か伝えたいことはある？','どんな色が好き？','誰と遊ぶのが好き？','お腹に来る前は何をしてたの？','どんなふうに過ごしたい？','これから何を楽しみにしてる？','前はどんな時が幸せだった？','絵本を見て何か思い出した？']
+for(const [i,q] of questions.entries()){
+ const b=document.createElement('button')
+ if(i!==1&&i!==2)b.className='done'
+ b.textContent=(b.className?'✓ ':'')+q
+ $('.questions').append(b)
+}
+function fit(){
+ const h=Math.floor(window.visualViewport?.height||innerHeight),m=$('main')
+ document.documentElement.style.setProperty('--vhpx',h+'px')
+ m.style.transform=m.scrollHeight>h?'scale('+h/m.scrollHeight+')':''
+}
+window.addEventListener('resize',fit)
+window.visualViewport?.addEventListener('resize',fit)
+fit()
+function sound(...notes){
+ if(!audio)return
+ notes.forEach((freq,i)=>{
+  const osc=audio.createOscillator(),amp=audio.createGain(),t=audio.currentTime+i*.08
+  osc.type='square';osc.frequency.value=freq
+  amp.gain.setValueAtTime(.028,t);amp.gain.exponentialRampToValueAtTime(.0001,t+.14)
+  osc.connect(amp).connect(audio.destination);osc.start(t);osc.stop(t+.15)
+ })
+}
+function release(){
+ owner=null;boost.classList.remove('down')
+}
+function enter(next){
+ phase=next;elapsed=0
+ const green=['title','play','result','off'].includes(phase),rest=phase==='rest'
+ $('#prompt').hidden=!['cry','hands'].includes(phase)
+ $('#prompt span').hidden=phase!=='cry'
+ $('#lift').textContent=phase==='cry'?'抱き上げる':'高い高いをする'
+ $('#retry').hidden=!rest
+ $('.questions').hidden=green
+ boost.hidden=!green
+ boost.disabled=!['title','play'].includes(phase)
+ $('#lcd').hidden=!green
+ lcd.canvas.style.background=phase==='off'?'black':'#071e0f'
+ $('.dialog').classList.toggle('lcd',green)
+ for(const section of document.querySelectorAll('.tabs,.questions,.playfoot')){
+  section.inert=!rest
+  for(const b of section.children)b.disabled=!rest
+ }
+ if(phase==='cry'){
+  $('#mood').style.width='0%'
+  msg.textContent='赤ちゃんが泣き出した。'
+ }else if(phase==='reach')msg.textContent='両手をそっと差し出した。'
+ else if(phase==='lift')msg.textContent='高い、高い。'
+ else if(phase==='title'){
+  g=newRun(baby.seed,round++);effects=[];faceUntil=0
+  msg.textContent='ごきげんを集めて、ぶつからずにゴールしろ！\n長押しで上昇 ▲　離すと下降 ▼'
+  sound(262,392,523,784)
+ }else if(phase==='result'){
+  release()
+  if(g.score===100)sound(523,659,784,1047,1319,1568,2093)
+  else sound(392,523,659,784)
+ }else if(phase==='off')sound(330,165,82)
+ else if(phase==='lower')msg.textContent='そっとベッドに戻した。'
+ else if(rest){
+  $('#mood').style.width=g.score+'%'
+  msg.textContent='ごきげん '+g.score+'　'+(g.score>=C.happyAt?'うれしそうに笑っている。':'泣きやんだ。')
+  sound(392,523)
+ }
+}
+$('#lift').onclick=()=>{
+ if(!audio&&window.AudioContext)audio=new AudioContext()
+ audio?.resume()
+ if(phase==='cry')enter('reach')
+ else if(phase==='hands')enter('lift')
+}
+$('#retry').onclick=()=>enter('cry')
+function press(key){
+ if(owner!==null||!['title','play'].includes(phase))return
+ if(phase==='title'){last=performance.now();enter('play')}
+ owner=key;boost.classList.add('down');sound(370)
+}
+boost.onpointerdown=e=>{
+ e.preventDefault()
+ if(owner!==null||e.button!==0)return
+ boost.setPointerCapture(e.pointerId);press(e.pointerId)
+}
+for(const evt of ['pointerup','pointercancel','lostpointercapture']){
+ boost.addEventListener(evt,e=>{if(owner===e.pointerId)release()})
+}
+window.onkeydown=e=>{
+ if(e.code==='Space'&&!boost.disabled){e.preventDefault();if(!e.repeat)press('key')}
+}
+window.onkeyup=e=>{if(e.code==='Space'&&owner==='key')release()}
+window.onblur=release
+boost.oncontextmenu=e=>e.preventDefault()
+const ease=v=>v*v*(3-2*v)
+function colorScene(){
+ const p=phase==='lift'?Math.min(1,elapsed/C.lift):phase==='lower'?Math.max(0,1-elapsed/C.lift):phase==='swirl'?1:0
+ const reach=phase==='reach'?ease(elapsed/C.reach):phase==='lower'?Math.min(1,p*3):['cry','rest'].includes(phase)?0:1
+ const returning=['lower','rest'].includes(phase)
+ const face=returning?(g.score>=C.happyAt?'happy':g.score>=C.smileAt?'soft':'normal'):reach>.92?'puzzled':'cry19'
+ cg.drawImage(images.room,0,0)
+ const mix=ease(Math.min(1,Math.max(0,(p-.29)*4)))
+ if(mix<1){
+  cg.drawImage(images[face],0,-p*42)
+  for(const side of [-1,1]){
+   cg.drawImage(side===-1?images.left:images.right,16+side*((1-reach)*140-p*45),-4+(1-reach)*220-p*42,728,440)
+  }
+ }
+ if(mix>0){
+  cg.globalAlpha=mix
+  cg.drawImage(images.lifted,12,3+(1-ease(p))*32,736,451)
+  cg.globalAlpha=1
+ }
+ if(phase==='swirl'){
+  const u=elapsed/C.swirl
+  cg.fillStyle='black'
+  for(let y=0;y<428;y+=9)for(let x=0;x<760;x+=9){
+   const a=(x-380)/380,b=(y-214)/214,r=Math.hypot(a,b)
+   const spiral=(Math.atan2(b,a)/Math.PI*1.5+r*1.7+5)%1
+   if(.5*r/1.42+.5*spiral<u*1.08)cg.fillRect(x,y,9,9)
+  }
+ }
+}
+const [ink,olive,lime,lit]=['#071e0f','#365429','#90a945','#e7f592']
+function rect(x,y,w,h,k){
+ lcd.fillStyle=k;lcd.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))
+}
+function text(str,x,y,size,align='center'){
+ lcd.font=size+'px Dot';lcd.textAlign=align;lcd.textBaseline='middle'
+ lcd.strokeStyle=ink;lcd.lineWidth=4;lcd.strokeText(str,x,y)
+ lcd.fillStyle=lit;lcd.fillText(str,x,y);lcd.fillText(str,x+1,y);lcd.fillText(str,x,y+1)
+}
+function sprite(img,i,count,x,y,w,h){
+ const sw=img.width/count
+ lcd.drawImage(img,sw*i,0,sw,img.height,Math.round(x-w/2),Math.round(y-h/2),w,h)
+}
+function mascot(i,x,y,w=34){sprite(images.mascot,i,5,x,y,w,Math.round(w*5/6))}
+function emit(kind,delta,y){
+ if(kind==='goal'){enter('result');return}
+ if(kind==='speed'){sound(524,784,1048);return}
+ const hit=kind==='hit'
+ reaction=hit?4:3;faceUntil=g.time+(hit?C.shock:C.joy)
+ if(hit)sound(175,110)
+ else sound(784,1175)
+ effects.push({at:g.time,delta,y,hit,base:g.y})
+}
+function gauge(){
+ text('MOOD',26,204,15,'left')
+ rect(72,195,119,17,lit);rect(74,197,115,13,ink)
+ for(let i=0;i<10;i++){
+  rect(77+11*i,199,9,9,olive)
+  rect(77+11*i,199,9*Math.max(0,Math.min(1,g.score/10-i)),9,lit)
+ }
+ text(String(g.score),220,204,23)
+}
+function flag(x,y){
+ rect(x,y-43,3,44,lit)
+ for(let i=0;i<6;i++)for(let j=0;j<4;j++)rect(x+3+4*i,y-43+j*4+(i%4<2?0:2),4,4,(i+j)%2?lit:olive)
+}
+function lcdScene(){
+ lcd.imageSmoothingEnabled=false
+ if(phase==='title'){
+  lcd.drawImage(images.logo,0,0,396,238)
+  mascot(3+Math.floor(clock*4)%2,195,187,66)
+  return
+ }
+ lcd.drawImage(images.panel,0,0,396,238)
+ const done=g.done
+ const face=done?(g.score>=C.happyAt?3:g.score>=C.smileAt?2:1):g.time<faceUntil?reaction:g.time<.8?0:g.score>=C.smileAt?2:1
+ lcd.save();lcd.beginPath();lcd.rect(263,25,122,194);lcd.clip()
+ const shift=done?Math.sin(clock*6)*3:(g.y-108)*.21
+ const cuts=[3,126,249,373,496,617]
+ lcd.drawImage(images.faces,cuts[face],0,cuts[face+1]-cuts[face],207,263,17+Math.round(shift),122,216)
+ lcd.restore()
+ lcd.save();lcd.beginPath();lcd.rect(12,25,248,194);lcd.clip()
+ const px=56
+ for(let i=0;i<49;i++){
+  const x=(i*127+1000-clock*4%250)%250+12,y=30+i*67%153
+  if(!done&&Math.abs(y-g.center(g.x+x-px))<C.halfWidth+10)continue
+  rect(x,y,2,2,lime)
+  if(i%5===0){rect(x-2,y,6,1,lit);rect(x,y-2,1,6,lit)}
+ }
+ for(let x=12;x<260;x+=2){
+  const u=g.x+x-px
+  if(!done&&u>end)continue
+  const mid=done?155+8*Math.sin(x/30):g.center(u)
+  for(const d of done?[0]:[-1,1]){
+   const y=Math.round((mid+d*C.halfWidth)/2)*2
+   rect(x,y-3,2,7,olive);rect(x,y-2,2,5,lime);rect(x,y-2,2,2,lit)
+  }
+ }
+ if(done){
+  flag(214,161);mascot(3+Math.floor(clock*5)%2,181,137+Math.sin(clock*6)*3,43)
+  text(g.score===100?'PERFECT!!':'CLEAR!',136,66,34)
+  text('MOOD '+g.score,136,100,22)
+ }else{
+  if(g.time>=split){
+   for(let i=0;i<10;i++)rect(260-(g.time*255+i*73)%280,37+i*15,12+i*2,1,lime)
+   if(g.time<split+1.12)text('SPEED UP!!',142,47,26)
+  }
+  if(end-g.x<205)flag(px+end-g.x,144)
+  for(const h of g.hearts){
+   const age=g.time-h.at
+   if(h.taken&&age>.28)continue
+   const frame=h.taken?(age<.11?2:3):Math.floor(clock*4)%2
+   const size=h.taken?32:23
+   sprite(images.hearts,frame,4,px+h.x-g.x,h.y,size,Math.round(size*.85))
+  }
+  mascot(g.time<faceUntil&&reaction===4?2:Math.floor(clock*6)%2,px,g.y)
+  effects=effects.filter(e=>g.time-e.at<.58)
+  for(const e of effects){
+   const a=g.time-e.at
+   if(e.hit&&a<.22)for(let i=0;i<7;i++)rect(px+Math.cos(i*2)*a*89,e.y+Math.sin(i*2)*a*80,3,3,lit)
+   if(e.delta)text((e.delta>0?'+':'')+e.delta,px+13,Math.max(36,e.base-21-a*47),20)
+  }
+ }
+ gauge();lcd.restore()
+}
+const still=document.createElement('canvas')
+still.width=396;still.height=238
+function update(dt){
+ elapsed+=dt;clock+=dt
+ if(phase==='reach'&&elapsed>=C.reach)enter('hands')
+ if(phase==='lift'&&elapsed>=C.lift+C.hold)enter('swirl')
+ if(phase==='swirl'&&elapsed>=C.swirl)enter('title')
+ if(phase==='play'){
+  const n=Math.ceil(dt*120)
+  for(let i=0;i<n&&!g.done;i++)step(g,owner!==null,dt/n,emit)
+ }
+ if(phase==='result'&&elapsed>=C.result){
+  still.getContext('2d').drawImage(lcd.canvas,0,0);enter('off')
+ }
+ if(phase==='off'&&elapsed>=C.crt+C.black)enter('lower')
+ if(phase==='lower'&&elapsed>=C.lift)enter('rest')
+ if(phase==='off'){
+  const p=elapsed/C.crt
+  rect(0,0,396,238,'black')
+  if(p<.62){
+   const h=238*(1-p/.62)**2
+   lcd.drawImage(still,0,119-h/2,396,h)
+  }else if(p<1){
+   const w=396*(1-p)/.38;rect(198-w/2,118,w,2,lit)
+  }
+ }else if(!lcd.canvas.hidden)lcdScene()
+ else colorScene()
+}
+let last
+function frame(now){
+ if(!document.hidden)update(Math.max(0,Math.min(.1,(now-(last??now))/1000)))
+ last=now;requestAnimationFrame(frame)
+}
+document.onvisibilitychange=()=>{release();last=undefined}
+async function load(){
+ const assets='room cry19 happy soft normal puzzled left right lifted logo panel faces hearts mascot button'.split(' ')
+ await Promise.all(assets.map(async (name,i)=>{
+  const img=new Image()
+  img.src='assets/'+name+(i<9?'.webp':'.png')
+  await img.decode();images[name]=img
+ }))
+ await document.fonts.load('16px Dot')
+ enter('cry');requestAnimationFrame(frame)
+}
+load().catch(err=>{msg.textContent='素材を読み込めませんでした。再読み込みしてください。';console.error(err)})

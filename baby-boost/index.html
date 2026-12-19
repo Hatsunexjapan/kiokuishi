@@ -1,0 +1,144 @@
+<!doctype html><html lang="ja"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BABY BOOST — SUPER AYASHI MODE</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior:none}
+body{margin:0;height:var(--vhpx,100dvh);overflow:hidden;font:15px/1.5 system-ui,sans-serif;color:#ede6d9;background:#111113}
+main{margin:auto;transform-origin:top center}
+.playframe{display:grid;--rows3:5;--rows4:4}
+.playtop,.babyname{display:flex}
+.babyname small{color:#aaa69e}
+.scene{position:relative;min-height:0;overflow:hidden;border:1px solid}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.tabs,.stats,.playfoot,.choices{display:grid}
+.tabs{grid-template-columns:repeat(4,1fr)}
+.bar{background:#31362c;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%}
+.stats{line-height:1}
+.dialog{display:flex;align-items:center}
+.memory-progress{text-align:center}
+button{font:inherit;color:inherit;cursor:pointer;padding:0}
+button:disabled{cursor:default;opacity:1;-webkit-text-fill-color:currentColor}
+body[data-screen=play]{background:#10140f;color:#e7e4d4}
+body[data-screen=play] main{max-width:480px;padding:5px 10px 4px}
+.playframe,.playframe:has(.choices.actions){
+ --rows:var(--rows4);--choice-height:calc(var(--rows)*32px + (var(--rows) - 1)*4px);
+ grid-template-rows:30px minmax(36px,1fr) 30px 28px 66px 36px var(--choice-height) 15px 30px;
+ height:calc(var(--vhpx) - 9px);max-height:760px;gap:5px;
+}
+.playtop{border-bottom:1px solid #333c31;align-items:center;}
+.babyname{width:100%;flex-direction:row;align-items:center;justify-content:space-between;gap:6px;line-height:1.2}
+.babyname b{font-size:16px;font-weight:600;letter-spacing:.04em}
+.babyname small{font-size:10px}
+.playframe .scene{border-color:#56604a;border-radius:7px;box-shadow:inset 0 0 34px #0003;background:radial-gradient(ellipse at 48% 35%,#3b4535,#101810 82%)}
+.playframe.depth3 .scene{background:radial-gradient(#483b34,#181411)}
+.playframe.depth4 .scene{background:radial-gradient(#403030,#160e10)}
+.playframe .scene:after{background:repeating-linear-gradient(0deg,transparent 0 4px,#0001 4px 5px)}
+.playframe .stone-strip{
+ position:relative;inset:auto;max-width:none;width:100%;height:100%;margin:0;
+ display:grid;grid-template-columns:26px minmax(0,1fr) 64px;align-items:center;gap:6px;
+ padding:2px 7px;pointer-events:none;border:1px solid #647354;border-radius:5px;background:#182218;
+}
+.playframe .stone-strip svg{width:25px;height:25px;filter:drop-shadow(0 0 calc(var(--stone-glow)*.55) var(--stone-color))}
+.playframe .stone-strip .stone-copy{display:flex;flex-direction:row;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;}
+.playframe .stone-strip small{font-size:11px;color:#d3ddc5;font-weight:600;flex:none}
+.playframe .stone-strip b{font-size:10px;font-weight:500;white-space:nowrap}
+.stone-segments{display:flex;gap:3px;justify-content:flex-end;align-items:center}
+.stone-segments i{width:9px;height:7px;border-radius:2px;transform:skew(-15deg);background:#29352a;border:1px solid #53624b}
+.stone-segments i.lit{background:var(--stone-color);border-color:var(--stone-color);box-shadow:0 0 5px var(--stone-color)}
+.stone-strip.low{border-color:#ad8e71;background:#28211a}.stone-strip.low .stone-segments i.lit{animation:stonePulse 2.1s ease-in-out infinite}
+.playframe .stats{gap:14px;padding:1px 2px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.playframe .stats small{font-size:11px;color:#b6c0ae}.playframe .bar{height:5px;margin:4px 0 0}.playframe .bar i{background:#a5bc8c}.playframe .bar.sleep i{background:#9aaab6}
+.playframe .dialog{height:auto;min-height:0;background:#151a13;border:1px solid #414b3b;border-radius:5px;padding:7px 10px;line-height:1.48;color:#ede9da;font-size:13px}
+.playframe .dialog small{color:#a2b495;font-size:10px;font-weight:600;letter-spacing:.07em}
+/* Flat tab rail; a selected tab is underlined, never styled as an action card. */
+.playframe .tabs{gap:0;border-bottom:1px solid #4d5a46;align-items:stretch}
+.playframe .tabs button{background:transparent!important;border:0!important;border-radius:0!important;color:#9ca995;position:relative;font-weight:600;box-shadow:none!important;opacity:1;white-space:nowrap}
+.playframe .tabs button::after{content:'';position:absolute;left:14%;right:14%;bottom:0;height:2px;background:transparent;border-radius:2px}
+.playframe .tabs button.selected{color:#e8ebd9;background:linear-gradient(0deg,#38493666,transparent)!important}
+.playframe .tabs button.selected::after{background:#b8cba0}
+.playframe .tabs button.linked-tab{color:#e3aaa4}
+.playframe .tabs button.linked-tab::before{content:'';position:absolute;right:6px;top:5px;width:4px;height:4px;border-radius:50%;background:#c88983;box-shadow:0 0 6px #c88983}
+.playframe .tabs button.linked-tab.selected{background:linear-gradient(0deg,#532e3066,transparent)!important}
+.playframe .tabs button.linked-tab.selected::after{background:#d69a94}
+.playframe .choices{gap:4px;grid-auto-flow:row;grid-template-rows:repeat(4,minmax(0,1fr));padding:0;overflow:visible}
+.playframe .choices.actions{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(var(--rows4),minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+.playframe .choices button{background:#202b20;border:1px solid #56634d;border-radius:6px;color:#e1e2d3;box-shadow:inset 0 1px 0 #ffffff05;transition:background .12s,border-color .12s}
+.playframe .choices button:hover{background:#344632;border-color:#849575}
+.playframe .choices button:active{background:#42583b;transform:translateY(1px)}
+.playframe .choices .near-memory{background:#34462e;border-color:#6c825c}
+.playframe .choices .close-memory{background:#4b6239;border-color:#a5b77d;color:#f2f2e4}
+.playframe .choices .review-memory{opacity:.85!important}
+.playframe .choices button.infected,.playframe .choices button.odd-context{background:#342426;border-color:#976d6c;color:#e8b9b1}
+.playframe .choices button.context:not(.odd-context){background:#334b31;border-color:#849b72}
+.playframe .choices button.done{opacity:.48!important}
+.playframe .memory-progress{margin:0;font-size:10px;color:#a7b49f;line-height:15px}
+.playframe .playfoot{gap:5px}
+.playframe .playfoot button{background:transparent;border-color:#414b3b;border-radius:5px;color:#b5c1ad}
+.playframe button:focus-visible{outline:2px solid #d3d9a7;outline-offset:-2px}
+@media(min-height:650px){
+ .playframe,.playframe:has(.choices.actions){--choice-height:calc(var(--rows)*36px + (var(--rows) - 1)*4px);grid-template-rows:36px minmax(65px,1fr) 34px 28px 77px 38px var(--choice-height) 16px 34px}
+ .playframe .stone-strip svg{width:28px;height:28px}.playframe .stone-strip{grid-template-columns:30px minmax(0,1fr) 75px}
+ .playframe .stone-strip small,.playframe .stone-strip b{font-size:12px}
+ .playframe .dialog{font-size:14px}
+}
+@media(max-width:359px){
+ .playframe,.playframe:has(.choices.actions){--rows:var(--rows3);--choice-height:calc(var(--rows)*27px + (var(--rows) - 1)*3px);gap:3px}
+ .playframe .choices.actions{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(var(--rows3),minmax(0,1fr))}
+ .playframe .stone-strip{grid-template-columns:23px minmax(0,1fr) 50px;gap:4px;padding:1px 5px}
+ .playframe .stone-strip .stone-copy{gap:4px}
+ .stone-segments{gap:2px}.stone-segments i{width:7px}
+}
+@media(max-height:500px){
+ .playframe,.playframe:has(.choices.actions){--choice-height:calc(var(--rows)*26px + (var(--rows) - 1)*3px);grid-template-rows:25px minmax(32px,1fr) 26px 22px 52px 30px var(--choice-height) 13px 27px;gap:3px}
+ .playframe .dialog{font-size:11px;padding:4px 7px}
+ .playframe .stone-strip svg{width:21px;height:21px}
+ .playframe .choices{gap:3px}
+ .playframe .stats small{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.stone-strip.low .stone-segments i.lit{animation:none}}
+body[data-screen=play]{background:#111113;color:#ede6d9}
+.playframe .stone-strip{--stone-color:#bdd49a;--stone-glow:10px;background:#22241d;border-color:#7f896a;box-shadow:inset 0 0 12px #9eae5520;color:var(--stone-color)}
+.playframe .dialog{background:#191919;border-color:#45413d;color:#ede6d9}
+.playframe .tabs button{color:#a9a296;font-size:clamp(10px,2.9vw,13px)}
+.playframe .tabs button.selected{color:#f0e6cf;background:linear-gradient(0deg,#74644522,transparent)!important}
+.playframe .tabs button.selected::after{background:#d3c29a}
+.playfoot{grid-template-columns:1fr 1fr 1.38fr .85fr}
+.playframe .playfoot button{border:1px solid #494641;border-radius:5px;color:#bcb7aa;font-size:clamp(10px,2.94vw,12px)}
+.deck{position:relative;overflow:hidden;border-radius:7px}
+.questions{height:100%;grid-template-columns:1fr 1fr}
+.playframe .questions button{background:#252523;border-color:#59564d;color:#e3ddd0;font-size:11px}
+.playframe .questions .done{background:#26332f}
+@font-face{font-family:Dot;src:url(assets/Dot.woff)}
+[hidden]{display:none!important}
+body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.scene{background:#100e11!important;isolation:isolate;container-type:size}
+#cg{object-fit:contain;image-rendering:auto}
+@container (min-aspect-ratio:6/5) and (max-aspect-ratio:177/100){#cg{object-fit:cover}}
+#prompt{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;background:#07060760;gap:7px;color:#fff8ed;text-shadow:0 1px 5px #100;font-size:clamp(13px,4vw,18px)}
+#prompt button,#retry{border-radius:5px;border:1px solid #b4a691;color:#f1e4d3;background:#282521f5;padding:8px 26px;font-size:15px}
+#retry{margin-left:auto;font-size:12px;padding:6px 10px;white-space:nowrap}
+#lcd{background:#071e0f;object-fit:contain}
+#boost{display:block;width:100%;height:100%;border:0;background:#071e0f;touch-action:none;position:relative;animation:up .32s ease-out}
+@keyframes up{from{transform:translateY(100%)}}
+#boost img{width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+#boost.down:after{content:"";position:absolute;inset:14% 6% 26%;background:url(assets/button.png) center 35%/113.64% 166.67%;image-rendering:pixelated;filter:brightness(.76);transform:translateY(4%)}
+.dialog.lcd{font:clamp(12px,3.4vw,15px)/1.6 Dot,monospace;color:#e7f592;background:#071e0f;border-color:#90a945;white-space:pre-line;justify-content:center;text-align:center}
+@media(max-height:500px){.dialog.lcd{font-size:11px}#prompt{display:flex;align-items:center;font-size:12px}#prompt button{font-size:12px;padding:3px 9px}}
+</style>
+<body data-screen="play"><main><div class="playframe">
+<div class="playtop"><div class="babyname"><small>深夜・寝室</small><b id="name"></b><small>生後6ヶ月</small></div></div>
+<div class="scene"><canvas id="cg" width="760" height="428"></canvas><canvas hidden id="lcd" width="396" height="238"></canvas><div id="prompt" hidden><span>赤ちゃんが泣いてしまった</span><button id="lift">抱き上げる</button></div></div>
+<div class="stone-strip"><svg viewBox="0 0 50 50" stroke="currentColor"><path d="M9 32L6 17L19 5L33 6L44 19L39 37L25 46L13 40Z" fill="#425537"/><path d="M19 5L22 23L33 6M6 17L22 23L44 19M22 23L25 46" fill="none"/></svg><div class="stone-copy"><small>きおく石</small><b>淡く輝いている</b></div><div class="stone-segments"><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i></div></div>
+<div class="stats"><div><small>ごきげん</small><div class="bar"><i id="mood" style="width:0%"></i></div></div><div><small>眠気</small><div class="bar sleep"><i style="width:18%"></i></div></div></div>
+<div class="dialog" aria-live="polite"><span id="message">読み込み中…</span><button hidden id="retry">もう一度</button></div>
+<div class="tabs" inert><button disabled>ふれあう</button><button disabled class="selected">きいてみる</button><button disabled>語りかける</button><button disabled>お世話する</button></div>
+<div class="deck">
+<div class="choices questions" inert></div>
+<button id="boost" hidden aria-label="BOOST"><img src="assets/button.png" alt="BOOST"></button>
+</div>
+<div class="memory-progress">過去 19/19　・　今のこの子 7/10</div>
+<div class="playfoot" inert><button disabled>きおく帳</button><button disabled>会話履歴</button><button disabled>今日はここまで</button><button disabled>タイトル</button></div>
+</div></main>
+<script src="course.js"></script><script src="game.js"></script></body></html>
