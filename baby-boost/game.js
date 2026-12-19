@@ -57,12 +57,13 @@ function enter(next){
  }else if(phase==='result'){
   release()
   soundtrack.finish()
-  soundtrack.cue(g.score===100?'perfect':'clear')
+  soundtrack.cue(g.rawScore===0?'zero':g.score===100?'perfect':'clear')
  }else if(phase==='off')soundtrack.cue('off')
  else if(phase==='lower')msg.textContent='そっとベッドに戻した。'
  else if(rest){
   $('#mood').style.width=g.score+'%'
-  msg.textContent='ごきげん '+g.score+'　'+(g.score>=C.happyAt?'うれしそうに笑っている。':'泣きやんだ。')
+  msg.textContent=g.rawScore===0?'赤ちゃんは、何とも言えない顔をしている。':
+   'ごきげん '+g.score+'　'+(g.score>=C.happyAt?'うれしそうに笑っている。':'泣きやんだ。')
   soundtrack.cue('rest')
  }
 }
@@ -134,17 +135,14 @@ function drawReturn(){
  const p=phase==='lower'?Math.max(0,1-elapsed/C.lift):0
  const reach=phase==='lower'?Math.min(1,p*3):0
  const face=g.score>=C.happyAt?'happy':g.score>=C.smileAt?'soft':'normal'
- const mix=ease(Math.min(1,Math.max(0,(p-.29)*4)))
- if(mix<1){
-  cg.drawImage(images[face],0,-p*42)
-  for(const side of [-1,1]){
-   cg.drawImage(side===-1?images.left:images.right,16+side*((1-reach)*140-p*45),-4+(1-reach)*220-p*42,728,440)
-  }
- }
- if(mix>0){
-  cg.globalAlpha=mix
-  cg.drawImage(images.lifted,12,3+(1-ease(p))*32,736,451)
-  cg.globalAlpha=1
+ // Keep one expression cel throughout the descent. Only the hands overlap it.
+ cg.drawImage(images[face],0,-p*42)
+ for(const side of [-1,1]){
+  const hand=side===-1?images.left:images.right
+  const x=16+side*((1-reach)*140-p*45),y=-4+(1-reach)*220-p*42
+  // Keep the original hand position and extend the cuffs below the camera.
+  cg.drawImage(hand,0,466,916,86,x,y+371,728,104)
+  cg.drawImage(hand,0,0,916,466,x,y,728,372)
  }
 }
 const [ink,olive,lime,lit]=['#071e0f','#365429','#90a945','#e7f592']
@@ -169,14 +167,14 @@ function emit(kind,delta,y){
  soundtrack.cue(kind)
  effects.push({at:g.time,delta,y,hit,base:g.y})
 }
-function gauge(){
+function gauge(score){
  text('MOOD',26,204,15,'left')
  rect(72,195,119,17,lit);rect(74,197,115,13,ink)
  for(let i=0;i<10;i++){
   rect(77+11*i,199,9,9,olive)
-  rect(77+11*i,199,9*Math.max(0,Math.min(1,g.score/10-i)),9,lit)
+  rect(77+11*i,199,9*Math.max(0,Math.min(1,score/10-i)),9,lit)
  }
- text(String(g.score),220,204,23)
+ text(String(score),220,204,23)
 }
 function flag(x,y){
  rect(x,y-43,3,44,lit)
@@ -191,6 +189,8 @@ function lcdScene(){
  }
  lcd.drawImage(images.panel,0,0,396,238)
  const done=g.done
+ const zero=done&&g.rawScore===0
+ const displayScore=zero?0:g.score
  const face=done?(g.score>=C.happyAt?3:g.score>=C.smileAt?2:1):g.time<faceUntil?reaction:g.time<.8?0:g.score>=C.smileAt?2:1
  lcd.save();lcd.beginPath();lcd.rect(263,25,122,194);lcd.clip()
  const shift=done?Math.sin(clock*6)*3:(g.y-108)*.21
@@ -222,9 +222,9 @@ function lcdScene(){
   }
  }
  if(done){
-  flag(214,161);mascot(3+Math.floor(clock*5)%2,181,137+Math.sin(clock*6)*3,43)
-  text(g.score===100?'PERFECT!!':'CLEAR!',136,66,34)
-  text('MOOD '+g.score,136,100,22)
+  flag(214,161);mascot(zero?0:3+Math.floor(clock*5)%2,181,137+Math.sin(clock*6)*3,43)
+  text(zero?'OH NO...':g.score===100?'PERFECT!!':'CLEAR!',136,66,34)
+  text('MOOD '+displayScore,136,100,22)
  }else{
   if(g.time>=split){
    for(let i=0;i<10;i++)rect(260-(g.time*255+i*73)%280,37+i*15,12+i*2,1,lime)
@@ -246,7 +246,7 @@ function lcdScene(){
    if(e.delta)text((e.delta>0?'+':'')+e.delta,px+13,Math.max(36,e.base-21-a*47),20)
   }
  }
- gauge();lcd.restore()
+ gauge(displayScore);lcd.restore()
 }
 const still=document.createElement('canvas')
 still.width=396;still.height=238

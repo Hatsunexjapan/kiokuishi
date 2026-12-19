@@ -68,17 +68,17 @@ async function run(){
   const first=await logs(),voices=starts(first)
   console.log('first run',voices.map(e=>[e.n,e.phase,e.time?.toFixed(3),e.at.toFixed(3)]))
   assert.equal(first.some(e=>e.n<0),false)
-  assert.deepEqual(voices.filter(e=>e.n!==5&&e.n!==4).map(e=>e.n),[1,2,0,3,6,7,9,10])
+  assert.deepEqual(voices.filter(e=>e.n!==5&&e.n!==4).map(e=>e.n),[1,2,0,3,6,11,9,10])
   for(const e of voices){
    assert.ok(Math.abs(e.level-({0:.83,3:.75,4:.95,6:.9}[e.n]??1))<1e-5)
   }
   const music=voices.find(e=>e.n===0)
   assert.equal(music.time,0)
   assert.ok(Math.abs(voices.find(e=>e.n===6).at-music.at-10.5)<.20)
-  assert.ok(Math.abs(voices.find(e=>e.n===7).at-music.at-15)<.20)
+  assert.ok(Math.abs(voices.find(e=>e.n===11).at-music.at-15)<.20)
   assert.ok(first.filter(e=>e.n===0&&e.method==='stop').every(e=>e.time===15))
   assert.ok(Math.abs(voices.find(e=>e.n===6).time-10.5)<.009)
-  assert.equal(voices.find(e=>e.n===7).time,15)
+  assert.equal(voices.find(e=>e.n===11).time,15)
   assert.equal(voices.find(e=>e.n===9).phase,'off')
   assert.equal(voices.find(e=>e.n===10).phase,'rest')
   await p.tap('#retry');await p.evaluate(()=>{events.length=0})
@@ -148,6 +148,50 @@ async function run(){
   const perfect=starts(await logs())
   assert.deepEqual(perfect.map(e=>e.n),[2,0,...Array(10).fill(4),6,8])
   assert.ok(perfect.filter(e=>e.n===4).every(e=>Math.abs(e.level-.95)<1e-5))
+  for(const raw of [0,10,20,50,100]){
+   const result=await p.evaluate(raw=>{
+    soundtrack.reset();events.length=0
+    enter('title');enter('play')
+    g.score=raw;g.time=C.duration-.001;g.hearts=[]
+    step(g,false,.01,emit)
+    const labels=[],write=lcd.strokeText
+    lcd.strokeText=function(str,...args){labels.push(str);return write.call(this,str,...args)}
+    lcdScene();lcd.strokeText=write
+    const lcdShot=lcd.canvas.toDataURL()
+    update(C.result);update(C.crt+C.black)
+    const draw=cg.drawImage,frames=[],shots=[]
+    cg.drawImage=function(img,...args){
+     if(![images.room,images.left,images.right].includes(img)){
+      frames.push([Object.keys(images).find(k=>images[k]===img),...args])
+     }
+     return draw.call(this,img,...args)
+    }
+    for(let i=0;i<=105;i++){
+     elapsed=i/120
+     update(0)
+     if(raw===0&&i%21===0)shots.push(cg.canvas.toDataURL())
+    }
+    cg.drawImage=draw
+    return {labels,frames,shots,lcdShot,phase,score:g.score,mood:$('#mood').style.width,message:msg.textContent,
+     cues:events.filter(e=>e.method==='start'&&e.phase==='result').map(e=>e.n)}
+   },raw)
+   const score=Math.max(15,raw),display=raw===0?0:score
+   assert.equal(result.phase,'rest')
+   assert.equal(result.score,score)
+   assert.equal(result.mood,score+'%')
+   assert.deepEqual(result.labels,[raw===0?'OH NO...':raw===100?'PERFECT!!':'CLEAR!','MOOD '+display,'MOOD',String(display)])
+   assert.deepEqual(result.cues,[raw===0?11:raw===100?8:7])
+   if(!raw)assert.equal(result.message,'赤ちゃんは、何とも言えない顔をしている。')
+   assert.equal(result.frames.length,106)
+   result.frames.forEach(([face,x,y,...size],i)=>{
+    assert.equal(face,raw>=80?'happy':raw>=50?'soft':'normal')
+    assert.equal(x,0);assert.equal(size.length,0)
+    if(i)assert.ok(Math.abs(y-result.frames[i-1][2])<1)
+   })
+   if(process.env.SHOTS)[result.lcdShot,...result.shots].forEach((url,i)=>
+    fs.writeFileSync(path.join(process.env.SHOTS,raw+'-'+i+'.png'),Buffer.from(url.split(',')[1],'base64')))
+   console.log(raw,result.labels,result.cues,result.mood,result.frames.length)
+  }
   fail=true
   await p.reload()
   await intro()

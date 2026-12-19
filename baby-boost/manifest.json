@@ -36,8 +36,8 @@
   },
   {
     "path": "audio/sfx/05_collision.wav",
-    "sha256": "2ea849e71a7858ddf875677621add81c373e92fb97f38c8e2708fc4034409d1e",
-    "seconds": 0.19,
+    "sha256": "de9188b32253037b15772c3bfec3fe361ccd66ca24668454322e7e65c3361a69",
+    "seconds": 0.25,
     "sample_rate": 44100,
     "channels": 2
   },
@@ -73,6 +73,13 @@
     "path": "audio/sfx/10_return.wav",
     "sha256": "f207c6ef5feb956d32151393cac95dc927f0092ac01143d8ffee42c2e6e14b02",
     "seconds": 0.69,
+    "sample_rate": 44100,
+    "channels": 2
+  },
+  {
+    "path": "audio/sfx/11_zero_oh_no.wav",
+    "sha256": "5fc262eaad0d7ac044c0e655e63f472445b82ec9719326408488291c8b7052f7",
+    "seconds": 0.93,
     "sample_rate": 44100,
     "channels": 2
   }

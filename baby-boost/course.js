@@ -138,5 +138,8 @@ function step(g,held,dt,emit){
    h.taken=true;h.at=g.time;emit('heart',changeMood(g,C.delta),h.y)
   }
  }
- if(g.time>=C.duration){g.score=Math.max(C.goalFloor,g.score);g.done=true;emit('goal')}
+ if(g.time>=C.duration){
+  g.rawScore=g.score
+  g.score=Math.max(C.goalFloor,g.score);g.done=true;emit('goal')
+ }
 }

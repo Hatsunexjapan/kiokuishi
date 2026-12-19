@@ -6,7 +6,7 @@ const soundtrack=(()=>{
   bgm:'bgm/strange_cradle',swirl:'sfx/01_swirl',title:'sfx/02_title',
   boost:'sfx/03_boost',heart:'sfx/04_heart',hit:'sfx/05_collision',
   speed:'sfx/06_speed_up',clear:'sfx/07_clear',perfect:'sfx/08_perfect',
-  off:'sfx/09_crt_off',rest:'sfx/10_return'
+  off:'sfx/09_crt_off',rest:'sfx/10_return',zero:'sfx/11_zero_oh_no'
  }
  const levels={bgm:.83,boost:.75,heart:.95,speed:.90}
  const buffers=new Map(),voices=new Map(),requests=new Map()

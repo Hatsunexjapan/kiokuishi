@@ -112,7 +112,7 @@ const result=await p.evaluate(()=>{
   const finish=newRun(57,1)
   finish.score=n;finish.time=C.duration-.001;finish.hearts=[]
   step(finish,false,.01,()=>{})
-  if(!finish.done||finish.score!==Math.max(15,n))throw Error('floor')
+  if(!finish.done||finish.rawScore!==n||finish.score!==Math.max(15,n))throw Error('floor')
  }
  const a=newRun(57,1),b=newRun(57,1),d=newRun(57,2)
  const same=JSON.stringify(a.hearts)===JSON.stringify(b.hearts),different=JSON.stringify(a.hearts)!==JSON.stringify(d.hearts)
