@@ -178,7 +178,7 @@ function lcdScene(){
  lcd.drawImage(images.faces,cuts[face],0,cuts[face+1]-cuts[face],207,263,17+Math.round(shift),122,216)
  lcd.restore()
  lcd.save();lcd.beginPath();lcd.rect(12,25,248,194);lcd.clip()
- const px=260-Math.round((260-56)*C.lookAhead)
+ const px=260-viewDistance
  for(let i=0;i<49;i++){
   const x=(i*127+1000-clock*4%250)%250+12,y=30+i*67%153
   if(!done&&Math.abs(y-g.center(g.x+x-px))<C.halfWidth+10)continue

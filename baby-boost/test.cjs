@@ -37,16 +37,33 @@ console.log('touch, cancellation, layout, full cycle, retry OK')
 await p.evaluate(()=>{if(!document.fonts.check('16px Dot'))throw Error('font not loaded')})
 const result=await p.evaluate(()=>{
  const histogram={},orders=new Set()
+ let minLead=Infinity,maxAhead=0,top=Infinity,bottom=0
+ const arrival=x=>x<=distance(split)?x/C.speed:split+(x-distance(split))/(C.speed*C.ratio)
+ if(viewDistance!==143||C.halfWidth!==54||C.speed!==84||C.ratio!==1.7)throw Error('camera or speed')
  for(let seed=0;seed<20;seed++)for(let round=0;round<20;round++){
   const run=validatedCourse(seed,round)
   if(!run||run.score!==0||run.hearts.some(h=>h.taken))throw Error('invalid course')
   if(run.sections.at(-1)!=='sprint'||new Set(run.sections).size!==7)throw Error('terrain')
   orders.add(run.sections.join())
+  for(let x=0;x<=Math.ceil(end);x++){
+   const axis=run.center(x)
+   top=Math.min(top,Math.round((axis-C.halfWidth)/2)*2-3)
+   bottom=Math.max(bottom,Math.round((axis+C.halfWidth)/2)*2+3)
+  }
+  for(const h of run.hearts){
+   const firstView=Math.max(0,h.x+C.heartHalfSize-viewDistance)
+   minLead=Math.min(minLead,h.time-arrival(firstView))
+   // The maximum ahead occurs at the first visible pixel of a heart.
+   const camera=Math.max(0,h.x-C.heartHalfSize-viewDistance)
+   const visible=run.hearts.filter(item=>item.x>=camera&&item.x<=camera+viewDistance+C.heartHalfSize)
+   maxAhead=Math.max(maxAhead,visible.length)
+  }
   const best=simulate(run,true),central=simulate(run,false)
   if(best.score!==100||best.hits||best.collected!==10||central.collected>5)throw Error('balance')
   histogram[central.collected]=(histogram[central.collected]||0)+1
  }
- console.log(JSON.stringify({histogram,orders:orders.size}))
+ if(top<25||bottom>=191||maxAhead>2||minLead<.9)throw Error('unsafe layout or visibility')
+ console.log(JSON.stringify({histogram,orders:orders.size,minLead,maxAhead,top,bottom}))
  const probe=newRun(5,0)
  probe.hearts=[{x:0,y:108,taken:false}]
  let pickups=0

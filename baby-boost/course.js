@@ -1,14 +1,19 @@
 'use strict'
 // 実機調整用。距離はLCD内の描画座標、時間は秒。
 const settings=Object.freeze({
- duration:15, speed:84, boostAt:.66, ratio:1.7, halfWidth:28.8,
- lookAhead:0.70,terrainScale:1,heartOffset:15,
+ duration:15, speed:84, boostAt:.66, ratio:1.7, halfWidth:54,
+ lookAhead:0.70,terrainScale:1,heartOffset:28,
+ reactionTime:.25,heartHalfSize:12,
  vertical:92, response:13, radius:11, pickup:11, hearts:10,
  min:0,goalFloor:15,max:100,initial:0,delta:10,releaseGap:3,
  shock:.43,joy:.52,smileAt:50,happyAt:80,
  reach:.52,lift:.87,hold:.42,swirl:.7,result:2.5,crt:.56,black:.22
 })
 const C=settings
+// LCD course runs from x=12 to 260. Reserve space for the rail pixels
+// above y=26 and below y=190, before the MOOD gauge.
+const viewDistance=Math.round((260-56)*C.lookAhead)
+const amplitude=Math.min(C.terrainScale,(78-C.halfWidth)/27)
 const split=C.duration/(1+(1/C.boostAt-1)/C.ratio)
 const distance=t=>C.speed*(Math.min(split,t)+Math.max(0,t-split)*C.ratio)
 const end=distance(C.duration)
@@ -38,7 +43,7 @@ function candidate(rand){
  const knots=[[0,108],[distance(.55),108]]
  const span=(split-.55)/6
  sections.forEach((name,i)=>{
-  const scale=C.terrainScale*(rand()<.5?-1:1)*(.85+.15*rand())
+  const scale=amplitude*(rand()<.5?-1:1)*(.85+.15*rand())
   const start=i===6?split:.55+i*span
   const length=i===6?C.duration-split:span
   for(const [fraction,dy] of terrain[name]){
@@ -71,8 +76,10 @@ function routeInput(run,aim){
  const t=run.time+.09
  let target=run.center(distance(t))
  if(aim)for(const h of run.hearts){
+  // React only after the entire sprite has been visible for 250 ms.
+  if(h.x+C.heartHalfSize>distance(Math.max(0,run.time-C.reactionTime))+viewDistance)continue
   const lead=Math.abs(t-h.time)
-  if(lead<.56)target+=h.offset*.66*Math.min(1,(.56-lead)/.36)
+  if(lead<.62)target+=h.offset*.89*Math.min(1,(.62-lead)/.46)
  }
  return run.y+run.v*.074>=target
 }
