@@ -75,6 +75,16 @@ const opening02 = (() => {
   }
 
   function render(){
+    if(index === cuts.length){
+      stopVideo()
+      find('.op-progress span:last-child').textContent = ''
+      label.hidden = true
+      panel.classList.remove('offer')
+      text.textContent = 'オープニング終了。今回の試遊はここまでです。'
+      back.textContent = '別のルート'
+      next.textContent = 'タイトルへ戻る'
+      return
+    }
     const cut = cuts[index]
     find('.op-progress span:last-child').textContent = (index+1)+' / '+cuts.length
     panel.classList.toggle('offer',cut.offerFixedFrame)
@@ -111,13 +121,13 @@ const opening02 = (() => {
     const now = performance.now()
     if(now-lastAction < 180) return
     lastAction = now
-    index += delta
-    if(index < 0) return close()
     if(index === cuts.length){
       close()
-      go('title')
+      go(delta < 0 ? 'who' : 'title')
       return
     }
+    index += delta
+    if(index < 0) return close()
     render()
   }
   back.onclick = () => move(-1)
@@ -139,6 +149,7 @@ const opening02 = (() => {
       const [y,m,d] = profile.baby.split('-').map(Number)
       birth = y+'年'+m+'月'+d+'日'
       index = 0
+      back.textContent = '戻る'
       find('.op-progress span').textContent = names[profile.mode]
       lastAction = performance.now()
       dialog.showModal()
