@@ -1,0 +1,694 @@
+{
+  "sourceCommit": "9eda92fbcedfa902a611cc1de6de23c4368baafa",
+  "note": "確認室14の表示台本。internalTitleは表示しない内部ラベル。birthDateJapaneseは入力日の日本語表記。phraseGroupsは意味単位の折り返し。採否状況はREADME参照。",
+  "routes": {
+    "child": [
+      {
+        "cut": 1,
+        "internalTitle": "",
+        "speaker": null,
+        "displayText": "{birthDateJapanese}。\n\n待望の赤ちゃんが生まれた。",
+        "asset": "child-revisions.png",
+        "quadrant": "tl",
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 2,
+        "internalTitle": "それから半年が過ぎた。",
+        "speaker": null,
+        "displayText": "それから半年が過ぎた。\n慌ただしい毎日。仕事にも復帰した。",
+        "asset": "child-board.png",
+        "quadrant": "tr",
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 3,
+        "internalTitle": "仕事帰り",
+        "speaker": null,
+        "displayText": "仕事を終え、保育園へ迎えに向かう途中。",
+        "asset": "child-board.png",
+        "quadrant": "tr",
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 4,
+        "internalTitle": "駅前の露店",
+        "speaker": null,
+        "displayText": "駅前に、見慣れない露店が出ていた。",
+        "asset": "stall.png",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 5,
+        "internalTitle": "老婆",
+        "speaker": "老婆",
+        "displayText": "「赤ん坊が何を考えているのか、知りたいと思ったことはありませんか？」",
+        "asset": "vendor.png",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 6,
+        "internalTitle": "老婆",
+        "speaker": "老婆",
+        "displayText": "「この石を持って話しかけてごらんなさい。何か聞こえるかもしれませんよ。」",
+        "asset": "handoff.mp4",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": true,
+        "phraseGroups": null
+      },
+      {
+        "cut": 7,
+        "internalTitle": "あなた",
+        "speaker": "あなた",
+        "displayText": "「……いくらですか？」",
+        "asset": "handoff-final.png",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": true,
+        "phraseGroups": null
+      },
+      {
+        "cut": 8,
+        "internalTitle": "老婆",
+        "speaker": "老婆",
+        "displayText": "「100コインですよ。」",
+        "asset": "handoff-final.png",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": true,
+        "phraseGroups": null
+      },
+      {
+        "cut": 9,
+        "internalTitle": "",
+        "speaker": null,
+        "displayText": "妙に安い。なんとなく興味が湧いて、買ってみることにした。",
+        "asset": "handoff-final.png",
+        "quadrant": null,
+        "button": "石を買う　100コイン",
+        "offerFixedFrame": true,
+        "phraseGroups": null
+      },
+      {
+        "cut": 10,
+        "internalTitle": "老婆",
+        "speaker": "老婆",
+        "displayText": "「……今夜、ゆっくりおはなしできるといいですねぇ。」",
+        "asset": "handoff-final.png",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": true,
+        "phraseGroups": null
+      },
+      {
+        "cut": 11,
+        "internalTitle": "",
+        "speaker": null,
+        "displayText": "不思議な光を宿す石を手に入れた。",
+        "asset": "child-revisions.png",
+        "quadrant": "tr",
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 12,
+        "internalTitle": "帰宅",
+        "speaker": null,
+        "displayText": "保育園へ迎えに行き、一緒に家へ帰った。",
+        "asset": "child-board.png",
+        "quadrant": "bl",
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 13,
+        "internalTitle": "夜",
+        "speaker": null,
+        "displayText": "いつもと同じように夜が更け、赤ちゃんは眠りについた。",
+        "asset": "child-revisions.png",
+        "quadrant": "bl",
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 14,
+        "internalTitle": "深夜",
+        "speaker": null,
+        "displayText": "赤ちゃんが泣いている。ミルクは飲んだばかり。おむつも濡れていない。",
+        "asset": "baby-cry.webp",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 15,
+        "internalTitle": "きおく石",
+        "speaker": null,
+        "displayText": "ふと、老婆から買った石を手に取った。",
+        "asset": "child-revisions.png",
+        "quadrant": "br",
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 16,
+        "internalTitle": "あなた",
+        "speaker": "あなた",
+        "displayText": "「どうしたの？」",
+        "asset": "baby-cry.webp",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 17,
+        "internalTitle": "赤ちゃん",
+        "speaker": "赤ちゃん",
+        "displayText": "「……なんだか、おきちゃった。ねむってたら、きゅうにさみしくなったの。」",
+        "asset": "baby-neutral.webp",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 18,
+        "internalTitle": "あなた",
+        "speaker": "あなた",
+        "displayText": "「今、しゃべった？」",
+        "asset": "baby-neutral.webp",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 19,
+        "internalTitle": "赤ちゃん",
+        "speaker": "赤ちゃん",
+        "displayText": "「うん。」\n手の中の石が、かすかに光っていた。",
+        "asset": "baby-neutral.webp",
+        "quadrant": null,
+        "button": "もう少し話してみる",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      }
+    ],
+    "self": [
+      {
+        "cut": 1,
+        "internalTitle": "小さなあなたへ",
+        "speaker": null,
+        "displayText": "まだ言葉を知らなかった頃の自分に、会えたら。",
+        "asset": null,
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 2,
+        "internalTitle": "仕事帰り",
+        "speaker": null,
+        "displayText": "いつもの道を歩いていた。",
+        "asset": "child-board.png",
+        "quadrant": "tr",
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 3,
+        "internalTitle": "駅前の露店",
+        "speaker": null,
+        "displayText": "駅前に、見慣れない露店が出ていた。",
+        "asset": "stall.png",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 4,
+        "internalTitle": "老婆",
+        "speaker": "老婆",
+        "displayText": "「小さな頃のあなたに、会ってみたいと思ったことはありませんか？」",
+        "asset": "vendor.png",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 5,
+        "internalTitle": "老婆",
+        "speaker": "老婆",
+        "displayText": "「この石を枕元に置いて、眠ってください。会いたい頃の自分を思い浮かべながら……」",
+        "asset": "handoff.mp4",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": true,
+        "phraseGroups": null
+      },
+      {
+        "cut": 6,
+        "internalTitle": "あなた",
+        "speaker": "あなた",
+        "displayText": "「……いくらですか？」",
+        "asset": "handoff-final.png",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": true,
+        "phraseGroups": null
+      },
+      {
+        "cut": 7,
+        "internalTitle": "老婆",
+        "speaker": "老婆",
+        "displayText": "「100コインですよ。」",
+        "asset": "handoff-final.png",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": true,
+        "phraseGroups": null
+      },
+      {
+        "cut": 8,
+        "internalTitle": "",
+        "speaker": null,
+        "displayText": "妙に安い。なんとなく興味が湧いて、買ってみることにした。",
+        "asset": "handoff-final.png",
+        "quadrant": null,
+        "button": "石を買う　100コイン",
+        "offerFixedFrame": true,
+        "phraseGroups": null
+      },
+      {
+        "cut": 9,
+        "internalTitle": "老婆",
+        "speaker": "老婆",
+        "displayText": "「……今夜、ゆっくりおはなしできるといいですねぇ。」",
+        "asset": "handoff-final.png",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": true,
+        "phraseGroups": null
+      },
+      {
+        "cut": 10,
+        "internalTitle": "",
+        "speaker": null,
+        "displayText": "不思議な光を宿す石を手に入れた。",
+        "asset": "child-revisions.png",
+        "quadrant": "tr",
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 11,
+        "internalTitle": "帰宅",
+        "speaker": null,
+        "displayText": "言われたとおりに、枕元に石を置いた。",
+        "asset": "dream-board.png",
+        "quadrant": "tl",
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 12,
+        "internalTitle": "眠り",
+        "speaker": null,
+        "displayText": "会いたい頃の自分を思い浮かべ、目を閉じる。",
+        "asset": "dream-board.png",
+        "quadrant": "tr",
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 13,
+        "internalTitle": "夢の中",
+        "speaker": null,
+        "displayText": "どれくらい眠ったのだろう。どこか懐かしい匂いがする。",
+        "asset": "dream-board.png",
+        "quadrant": "bl",
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 14,
+        "internalTitle": "夢の中",
+        "speaker": null,
+        "displayText": "ベビーベッドに近づいた。",
+        "asset": "dream-board.png",
+        "quadrant": "br",
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 15,
+        "internalTitle": "小さな私",
+        "speaker": null,
+        "displayText": "目の前に、小さな赤ちゃんがいた。写真で何度も見たことのある顔。――わたしだ。",
+        "asset": "baby-neutral.webp",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 16,
+        "internalTitle": "赤ちゃん",
+        "speaker": "赤ちゃん",
+        "displayText": "「……あれ？ だれかいるの？」",
+        "asset": "baby-neutral.webp",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 17,
+        "internalTitle": "あなた",
+        "speaker": "あなた",
+        "displayText": "「……声、聞こえてる？」",
+        "asset": "baby-neutral.webp",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 18,
+        "internalTitle": "赤ちゃん",
+        "speaker": "赤ちゃん",
+        "displayText": "「うん。」\n枕元に置いたはずの石が、夢の中でかすかに光った。",
+        "asset": "baby-neutral.webp",
+        "quadrant": null,
+        "button": "もう少し話してみる",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      }
+    ],
+    "other": [
+      {
+        "cut": 1,
+        "internalTitle": "",
+        "speaker": null,
+        "displayText": "幼い子どもに、お腹の中にいた頃の記憶を聞くという話をご存じですか？",
+        "asset": null,
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": [
+          [
+            "幼い子どもに、",
+            "お腹の中にいた頃の記憶を",
+            "聞くという話を",
+            "ご存じですか？"
+          ]
+        ]
+      },
+      {
+        "cut": 2,
+        "internalTitle": "",
+        "speaker": null,
+        "displayText": "なかには、生まれる前の世界や前の人生について語る子どももいるそうです。",
+        "asset": null,
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": [
+          [
+            "なかには、",
+            "生まれる前の世界や",
+            "前の人生について",
+            "語る子どももいるそうです。"
+          ]
+        ]
+      },
+      {
+        "cut": 3,
+        "internalTitle": "",
+        "speaker": null,
+        "displayText": "では、まだ言葉を話せない赤ちゃんはどうでしょう。",
+        "asset": null,
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": [
+          [
+            "では、まだ言葉を話せない",
+            "赤ちゃんはどうでしょう。"
+          ]
+        ]
+      },
+      {
+        "cut": 4,
+        "internalTitle": "",
+        "speaker": null,
+        "displayText": "もしも、その小さな声を聞くことができたなら。\n\nどんな話をしてくれるのでしょうか。",
+        "asset": null,
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": [
+          [
+            "もしも、その小さな声を",
+            "聞くことができたなら。"
+          ],
+          [
+            "どんな話を",
+            "してくれるのでしょうか。"
+          ]
+        ]
+      },
+      {
+        "cut": 5,
+        "internalTitle": "",
+        "speaker": null,
+        "displayText": "これは、そんな「もしも」のお話です。",
+        "asset": null,
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": [
+          [
+            "これは、そんな",
+            "「もしも」のお話です。"
+          ]
+        ]
+      },
+      {
+        "cut": 6,
+        "internalTitle": "仕事帰り",
+        "speaker": null,
+        "displayText": "いつもの道を歩いていた。",
+        "asset": "child-board.png",
+        "quadrant": "tr",
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 7,
+        "internalTitle": "駅前の露店",
+        "speaker": null,
+        "displayText": "駅前に、見慣れない露店が出ていた。",
+        "asset": "stall.png",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 8,
+        "internalTitle": "老婆",
+        "speaker": "老婆",
+        "displayText": "「まだ言葉を知らない赤ん坊と、お話ししてみたいと思いませんか？」",
+        "asset": "vendor.png",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 9,
+        "internalTitle": "老婆",
+        "speaker": "老婆",
+        "displayText": "「この石を枕元に置いて眠ってください。夢の中で、まだ言葉を知らない赤ん坊に会えるかもしれませんよ。」",
+        "asset": "handoff.mp4",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": true,
+        "phraseGroups": null
+      },
+      {
+        "cut": 10,
+        "internalTitle": "あなた",
+        "speaker": "あなた",
+        "displayText": "「……いくらですか？」",
+        "asset": "handoff-final.png",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": true,
+        "phraseGroups": null
+      },
+      {
+        "cut": 11,
+        "internalTitle": "老婆",
+        "speaker": "老婆",
+        "displayText": "「100コインですよ。」",
+        "asset": "handoff-final.png",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": true,
+        "phraseGroups": null
+      },
+      {
+        "cut": 12,
+        "internalTitle": "",
+        "speaker": null,
+        "displayText": "妙に安い。なんとなく興味が湧いて、買ってみることにした。",
+        "asset": "handoff-final.png",
+        "quadrant": null,
+        "button": "石を買う　100コイン",
+        "offerFixedFrame": true,
+        "phraseGroups": null
+      },
+      {
+        "cut": 13,
+        "internalTitle": "老婆",
+        "speaker": "老婆",
+        "displayText": "「……今夜、ゆっくりおはなしできるといいですねぇ。」",
+        "asset": "handoff-final.png",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": true,
+        "phraseGroups": null
+      },
+      {
+        "cut": 14,
+        "internalTitle": "",
+        "speaker": null,
+        "displayText": "不思議な光を宿す石を手に入れた。",
+        "asset": "child-revisions.png",
+        "quadrant": "tr",
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 15,
+        "internalTitle": "帰宅",
+        "speaker": null,
+        "displayText": "言われたとおりに、枕元に石を置いた。",
+        "asset": "dream-board.png",
+        "quadrant": "tl",
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 16,
+        "internalTitle": "眠り",
+        "speaker": null,
+        "displayText": "どこかにいる赤ちゃんのことを思い浮かべ、目を閉じる。",
+        "asset": "dream-board.png",
+        "quadrant": "tr",
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 17,
+        "internalTitle": "夢の中",
+        "speaker": null,
+        "displayText": "見覚えのない部屋。",
+        "asset": "dream-board.png",
+        "quadrant": "bl",
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 18,
+        "internalTitle": "夢の中",
+        "speaker": null,
+        "displayText": "ベビーベッドに近づいた。",
+        "asset": "dream-board.png",
+        "quadrant": "br",
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 19,
+        "internalTitle": "まだ見ぬ誰か",
+        "speaker": null,
+        "displayText": "小さな赤ちゃんが、こちらを見つめている。初めて会うはずなのに、不思議と懐かしい気がした。",
+        "asset": "baby-neutral.webp",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 20,
+        "internalTitle": "赤ちゃん",
+        "speaker": "赤ちゃん",
+        "displayText": "「……あれ？ だれかいるの？」",
+        "asset": "baby-neutral.webp",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 21,
+        "internalTitle": "あなた",
+        "speaker": "あなた",
+        "displayText": "「……声、聞こえてる？」",
+        "asset": "baby-neutral.webp",
+        "quadrant": null,
+        "button": "次へ",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      },
+      {
+        "cut": 22,
+        "internalTitle": "赤ちゃん",
+        "speaker": "赤ちゃん",
+        "displayText": "「うん。」\n枕元に置いたはずの石が、夢の中でかすかに光った。",
+        "asset": "baby-neutral.webp",
+        "quadrant": null,
+        "button": "もう少し話してみる",
+        "offerFixedFrame": false,
+        "phraseGroups": null
+      }
+    ]
+  }
+}
