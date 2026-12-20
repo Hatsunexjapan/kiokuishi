@@ -108,3 +108,99 @@ body[data-screen=play] .boost-active #lift {
   -webkit-tap-highlight-color:transparent;
   touch-action:none;
 }
+
+/* 本編だけを詰める。CGと下部バーの余白を確保した後の高さに応じて
+   操作列を広げる。長文や大きい文字は行を増やし、画面全体を縮めない。 */
+body[data-screen=play] .playframe:not(.boost-active) {
+  --space:calc(var(--vhpx) - var(--bar04,0px) - min(261px,56.25vw - 9px));
+  --extra:clamp(0px,calc((var(--space) - 314px) / 15),11px);
+  --gap:clamp(2px,calc(2px + var(--extra) / 3),5px);
+  --hit:calc(30px + var(--extra));
+  display:grid; height:auto; max-height:none;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:repeat(7,auto);
+  grid-template-areas:
+    "head record"
+    "picture picture"
+    "stone status"
+    "talk talk"
+    "tabs tabs"
+    "options options"
+    "menu menu";
+  gap:var(--gap) 6px;
+}
+.playframe:not(.boost-active) > .playtop {
+  grid-area:head; min-height:calc(20px + var(--extra)); border:0;
+}
+.playframe:not(.boost-active) .babyname { gap:3px }
+.playframe:not(.boost-active) .babyname small { flex:none }
+.playframe:not(.boost-active) .babyname b { font-size:14px }
+.playframe:not(.boost-active) > .memory-progress {
+  grid-area:record; text-align:right; align-self:center; line-height:1.2;
+}
+.playframe:not(.boost-active) > .scene { grid-area:picture }
+.playframe:not(.boost-active) > .stone-strip {
+  grid-area:stone; grid-template-columns:20px 1fr auto; gap:0 4px;
+  line-height:1.15; height:auto; min-height:29px; padding:1px 5px;
+}
+.playframe:not(.boost-active) .stone-strip svg { width:20px; height:20px }
+.playframe:not(.boost-active) .stone-copy {
+  display:grid; gap:0; white-space:normal; overflow:visible;
+}
+.playframe:not(.boost-active) .stone-copy small { font-size:11px }
+.playframe:not(.boost-active) .stone-copy b { font-size:10px; white-space:normal }
+.playframe:not(.boost-active) .stone-segments { gap:2px }
+.playframe:not(.boost-active) .stone-segments i { width:7px; height:6px }
+.playframe:not(.boost-active) > .stats {
+  grid-area:status; gap:8px; align-items:center;
+  grid-template-columns:2fr 3fr; line-height:1.15; padding:0 2px;
+}
+.playframe:not(.boost-active) .stats small { display:block; font-size:11px }
+.playframe:not(.boost-active) .bar { margin:3px 0 0 }
+body[data-screen=play] .playframe:not(.boost-active) > .dialog {
+  grid-area:talk; min-height:calc(24px + var(--extra));
+  line-height:1.3; padding:3px 7px; font-size:13px;
+}
+.playframe:not(.boost-active) .novel81 :is(.prompt81,.response81) { line-height:1.28 }
+.playframe:not(.boost-active) .novel81 .prompt81 + .response81 { padding-top:1px; margin-top:1px }
+.playframe:not(.boost-active) > .tabs { grid-area:tabs; min-height:var(--hit) }
+.playframe:not(.boost-active) > .playfoot {
+  grid-area:menu; min-height:calc(var(--hit) + 2px); gap:var(--gap);
+}
+.playframe:not(.boost-active) :is(.tabs,.playfoot) button {
+  font-size:clamp(11px,3.1vw,13px)!important; padding:2px!important;
+}
+
+/* Preserve DOM order. Wrap onto as many rows as necessary, sharing any
+   space on the last row between all remaining choices. */
+body[data-screen=play] .playframe:not(.boost-active) > .choices {
+  --columns:2;
+  grid-area:options; display:flex; flex-wrap:wrap; gap:var(--gap);
+}
+body[data-screen=play] .playframe:not(.boost-active) > .choices.actions { --columns:4 }
+body[data-screen=play] .playframe:not(.boost-active) > .choices > * {
+  flex:1 0 calc((100% + var(--gap)) / var(--columns) - var(--gap));
+  min-width:0; min-height:var(--hit)!important;
+  font-size:12px!important; line-height:1.16!important;
+  padding:0 2px!important; text-wrap:balance;
+}
+body[data-screen=play] .short-play .playframe:not(.boost-active) > .choices:is(.questions:not(.care),.speech-choices) { --columns:3 }
+@media(min-width:370px) {
+  body[data-screen=play] .short-play .playframe:not(.boost-active) > .choices.actions { --columns:5 }
+}
+@media(min-width:424px) {
+  body[data-screen=play] .short-play .playframe:not(.boost-active) > .choices.actions { --columns:6 }
+}
+/* 6列でも各ボタンに全角5文字分を確保できる幅に限定する。 */
+@media(min-width:375px) and (max-width:423px) {
+  body[data-screen=play] .tight-play .playframe:not(.boost-active) > .choices.actions { --columns:6 }
+  body[data-screen=play] .tight-play .playframe:not(.boost-active) > .choices.actions > button {
+    padding-inline:0!important; font-size:clamp(11px,2.9vw,12px)!important;
+  }
+}
+/* 横向きでブラウザが coarse を報告しない場合もメニューの下を空ける。 */
+@media(orientation:landscape) and (max-height:500px) {
+  body[data-screen=play]:has(.playframe:not(.boost-active)) {
+    padding-bottom:var(--bar04,max(44px,env(safe-area-inset-bottom,0px) + 32px));
+  }
+}

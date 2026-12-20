@@ -874,6 +874,8 @@ function fitScreen(){
   document.body.classList.toggle('compact',compact);
   const height=visible-(compact?parseFloat(getComputedStyle(document.body).paddingBottom):0);
   main.style.setProperty('--vhpx',height+'px');
+  main.classList.toggle('short-play',screen==='play' && visible<780);
+  main.classList.toggle('tight-play',screen==='play' && visible<590);
   main.style.transform='';
   main.style.width='';
   if(compact && main.scrollHeight>height)main.style.transform='scale('+height/main.scrollHeight+')';
