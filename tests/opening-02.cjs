@@ -24,9 +24,15 @@ async function run(){
     const saved = ()=>p.evaluate(()=>localStorage.getItem(KEY))
     const step = async (back=false)=>{
       await p.waitForTimeout(200)
-      await p.evaluate(back=>document.querySelectorAll('.op-controls button')[back?0:1].click(),back)
+      const before = await p.evaluate(back=>{
+        const progress = document.querySelector('.op-progress span:last-child').textContent
+        document.querySelectorAll('.op-controls button')[back?0:1].click()
+        return progress
+      },back)
+      await p.waitForFunction(prev=>document.querySelector('.op-progress span:last-child')?.textContent!==prev,before)
     }
     const shots = process.env.SHOTS
+    let controlTop
     await click('はじめから')
     await click('同意して進む')
     for(const [mode,name,count] of [['child','大切なわが子',19],['self','小さな頃の自分',18],['other','まだ見ぬ誰か',22]]){
@@ -64,7 +70,8 @@ async function run(){
             asset:(q('.op-art video')||image)?.src.split('/').pop() || null,
             quadrant:['tl','tr','bl','br'].find(x=>image?.classList.contains(x))||null,
             same,rect:[frame.x,frame.y,frame.width,frame.height,q('.op-dialogue').offsetHeight],
-            inView:button.bottom<=innerHeight && button.right<=innerWidth,
+            inView:button.bottom<=visualViewport.height-63 && button.right<=innerWidth,
+            top:button.top, gap:button.top-q('.op-dialogue').getBoundingClientRect().bottom,
             ratio:image && image.width/image.height,
             natural:image && image.naturalWidth/image.naturalHeight
           }
@@ -77,6 +84,9 @@ async function run(){
         assert.equal(actual.asset,c.asset,at)
         assert.equal(actual.quadrant,c.quadrant,at)
         assert(actual.inView,at)
+        controlTop ??= actual.top
+        assert(Math.abs(actual.top-controlTop)<1,at)
+        assert(actual.gap>=0 && actual.gap<=12,at)
         if(c.quadrant) assert(Math.abs(actual.ratio-actual.natural)<.01,at)
         const prev = routes[mode][c.cut-2]
         if(c.asset && prev?.asset===c.asset && prev.quadrant===c.quadrant) assert(actual.same,at)
@@ -105,6 +115,15 @@ async function run(){
         assert.equal(await saved(),null,at)
       }
       assert.equal(await p.textContent('.op-controls .primary'),'タイトルへ戻る')
+      if(shots) await p.screenshot({path:path.join(shots,'end.png')})
+      for(const [width,height] of [[320,430],[375,667],[390,844]]){
+        await p.setViewportSize({width,height})
+        await p.waitForFunction(h=>document.documentElement.style.getPropertyValue('--vhpx')===h+'px',height)
+        assert(await p.locator('.op-controls button').evaluateAll(buttons=>buttons.every(b=>{
+          const r=b.getBoundingClientRect()
+          return b.scrollWidth<=b.clientWidth && r.height<=46 && r.bottom<=visualViewport.height-63
+        })),mode+' end '+width)
+      }
       await step(mode!=='other')
       console.log(mode,count,'OK')
     }
