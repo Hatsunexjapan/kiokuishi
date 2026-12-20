@@ -1,4 +1,4 @@
-const phase3 = process.env.TITLE_ENTRY === 'baby-talk-03.html'
+const phase3 = ['baby-talk-03.html','baby-talk-04.html'].includes(process.env.TITLE_ENTRY)
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const path=require('node:path')
