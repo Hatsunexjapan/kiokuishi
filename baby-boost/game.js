@@ -98,6 +98,7 @@ deck.className='deck'
 choices.replaceWith(deck);deck.append(choices)
 deck.insertAdjacentHTML('beforeend','<button id="boost" hidden aria-label="BOOST"></button>')
 images.button.alt='BOOST'
+images.button.draggable=false
 $('#boost').append(images.button)
 for(const section of root.querySelectorAll('.tabs,.choices,.playfoot')){
  section.inert=true
@@ -170,6 +171,7 @@ window.addEventListener('keydown',e=>{
 },options)
 window.addEventListener('keyup',e=>{if(e.code==='Space'&&owner==='key')release()},options)
 window.addEventListener('blur',release,options)
+window.addEventListener('pagehide',release,options)
 boost.oncontextmenu=e=>e.preventDefault()
 const ease=v=>v*v*(3-2*v)
 // The reference holds each cel for 18, 12, 12, 25 and 24 ticks at 30 fps.
