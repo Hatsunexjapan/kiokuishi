@@ -158,6 +158,14 @@ function press(key){
  if(phase==='title'){last=performance.now();enter('play')}
  owner=key;boost.classList.add('down');soundtrack.cue('boost')
 }
+// Suppress WebKit's native long-press UI only on the hold button.
+// Pointer events remain the sole source of touch presses and releases.
+boost.addEventListener('touchstart',event=>{
+ if(event.cancelable)event.preventDefault()
+ if(document.activeElement===boost || document.activeElement===$('#lift'))document.activeElement.blur()
+ const selection=window.getSelection()
+ if(selection?.anchorNode && root.contains(selection.anchorNode))selection.removeAllRanges()
+},{...options,passive:false})
 boost.onpointerdown=e=>{
  e.preventDefault()
  if(owner!==null||e.button!==0)return

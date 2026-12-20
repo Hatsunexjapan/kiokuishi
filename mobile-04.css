@@ -93,3 +93,8 @@ body[data-screen=play] .boost-active #lift {
   .boost-active .dialog.lcd { align-self:end }
   .boost-active .deck { align-self:start }
 }
+.boost-active #boost {
+  -webkit-appearance:none; appearance:none;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:none;
+}
