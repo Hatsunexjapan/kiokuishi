@@ -32,3 +32,27 @@ main :is(input:not([type=checkbox]),textarea,[contenteditable=true]) {
   .film80 button { bottom:var(--bar04) }
   #log81 { max-height:calc(var(--vhpx) - var(--bar04) - 24px); margin-top:12px }
 }
+
+/* 本編では画面の残り高さからCGの高さを逆算しない。 */
+body[data-screen=play] main { padding-inline:8px }
+body[data-screen=play] .playframe {
+  display:flex; flex-direction:column; height:auto; max-height:none;
+  gap:6px; min-width:0;
+}
+body[data-screen=play] .playframe > * { flex:none; min-width:0 }
+body[data-screen=play] .playframe > .scene {
+  width:100%; height:auto; aspect-ratio:16/9; border:0;
+  outline:1px solid #514942; outline-offset:-1px;
+}
+body[data-screen=play] .playframe > .scene :is(.actor80,img.room80,#cg) { object-fit:contain }
+body[data-screen=play] .playframe > .dialog {
+  height:auto; max-height:none; min-height:72px; overflow:visible;
+}
+body[data-screen=play] .playtop { min-height:32px }
+body[data-screen=play] .stone-strip { height:34px }
+body[data-screen=play] .stats { min-height:28px }
+body[data-screen=play] :is(.tabs,.playfoot) { min-height:40px }
+body[data-screen=play] .playframe > .choices {
+  grid-template-rows:none; grid-auto-rows:minmax(40px,auto); gap:5px;
+}
+body[data-screen=play] .playframe > .choices button { min-height:40px!important }

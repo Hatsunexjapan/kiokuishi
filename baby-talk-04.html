@@ -870,7 +870,7 @@ function fitScreen(){
   // A pinch changes the visual scale, not the game's layout viewport.
   const visible=Math.floor(v && Math.abs(v.scale-1)<.01 ? Math.min(v.height,innerHeight) : innerHeight);
   document.documentElement.style.setProperty('--vhpx',visible+'px');
-  const compact=['play','shop','bought','intro','home','blacklast','morning','closing','title','who','quit'].includes(screen);
+  const compact=['shop','bought','intro','home','blacklast','morning','closing','title','who','quit'].includes(screen);
   document.body.classList.toggle('compact',compact);
   const height=visible-(compact?parseFloat(getComputedStyle(document.body).paddingBottom):0);
   main.style.setProperty('--vhpx',height+'px');
