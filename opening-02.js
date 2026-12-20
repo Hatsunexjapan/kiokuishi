@@ -37,43 +37,67 @@ const opening02 = (() => {
     }
   }
 
-  function showArt(cut){
-    const {asset,quadrant} = cut
+  const still = cut => cut?.asset === 'handoff.mp4' ? 'handoff-first.png' : cut?.asset
+  const images = new Map()
+  let pending
+
+  // Keep the displayed frame and the next distinct CG only. A failed preload
+  // must be retryable, including when the player goes back.
+  function prepare(file){
+    if(!file) return null
+    if(!images.has(file)){
+      const image = new Image()
+      image.alt = '場面CG'
+      image.src = source(file)
+      const ready = image.decode().then(()=>image).catch(error=>{
+        if(images.get(file) === ready) images.delete(file)
+        throw error
+      })
+      images.set(file,ready)
+    }
+    return images.get(file)
+  }
+
+  function preload(){
+    const current = still(cuts[index])
+    const nextFile = still(cuts.slice(index+1).find(c=>c.asset && still(c)!==current))
+    for(const file of images.keys()){
+      if(file!==current && file!==nextFile) images.delete(file)
+    }
+    if(nextFile) prepare(nextFile).catch(()=>{})
+  }
+
+  function showArt({asset,quadrant},image){
     const key = [asset,quadrant].join('/')
     if(art.dataset.key === key) return
-    const fromVideo = !!art.querySelector('video')
     stopVideo()
     art.dataset.key = key
     art.hidden = !asset
-    art.replaceChildren()
-    if(!asset) return
+    if(!asset) return art.replaceChildren()
 
-    const image = new Image()
-    image.alt = '場面CG'
     image.className = quadrant || ''
     if(asset === 'baby-cry.webp') image.classList.add('cry-grade')
-    if(!fromVideo) image.classList.add('op-fade')
-    if(asset === 'handoff.mp4'){
-      // 再生不可でも開始画を維持し、次へ進めば同じ位置に最終画を表示。
-      image.src = source('handoff-first.png')
-      const video = document.createElement('video')
-      video.muted = video.playsInline = true
-      video.poster = image.src
-      video.src = source(asset)
-      video.onended = () => { video.hidden = true }
-      video.onerror = () => { video.hidden = true }
-      art.append(image,video)
-      const final = new Image()
-      final.src = source('handoff-final.png')
-      video.onplaying = () => { image.src = final.src }
-      video.play().catch(() => { video.hidden = true })
-    } else {
-      image.src = source(asset)
-      art.append(image)
+    if(art.firstElementChild !== image) art.replaceChildren(image)
+    if(asset !== 'handoff.mp4') return
+
+    const video = document.createElement('video')
+    video.muted = video.playsInline = true
+    video.poster = image.src
+    video.src = source(asset)
+    video.onerror = () => { video.hidden = true }
+    art.append(video)
+    // Leave the last video frame visible until the matching still is ready.
+    video.onended = async () => {
+      const final = await prepare('handoff-final.png').catch(()=>null)
+      if(final && video.isConnected){
+        image.replaceWith(final)
+        video.hidden = true
+      }
     }
+    video.play().catch(() => { video.hidden = true })
   }
 
-  function render(){
+  function render(image){
     if(index === cuts.length){
       stopVideo()
       find('.op-progress span:last-child').textContent = ''
@@ -88,7 +112,8 @@ const opening02 = (() => {
     find('.op-progress span:last-child').textContent = (index+1)+' / '+cuts.length
     panel.classList.toggle('offer',cut.offerFixedFrame)
     panel.classList.toggle('no-art',!cut.asset)
-    showArt(cut)
+    showArt(cut,image)
+    preload()
     label.hidden = !cut.speaker
     label.textContent = cut.speaker || ''
     label.dataset.role = roles[cut.speaker] || ''
@@ -111,13 +136,15 @@ const opening02 = (() => {
   }
 
   function close(){
+    pending = null
+    images.clear()
     stopVideo()
     art.replaceChildren()
     delete art.dataset.key
     dialog.close()
     dialog.remove()
   }
-  function move(delta){
+  async function move(delta){
     const now = performance.now()
     if(now-lastAction < 180) return
     lastAction = now
@@ -126,9 +153,23 @@ const opening02 = (() => {
       go(delta < 0 ? 'who' : 'title')
       return
     }
-    index += delta
-    if(index < 0) return close()
-    render()
+    if(pending && delta>0) return
+    const target = index + delta
+    if(target < 0) return close()
+    const request = pending = {}
+    try {
+      // Commit the image, text and cursor together. Late decodes after
+      // closing or reversing direction must not change the new screen.
+      const image = await prepare(still(cuts[target]))
+      if(pending !== request) return
+      index = target
+      render(image)
+    } catch(error){
+      if(pending === request) find('.op-progress span:last-child').textContent =
+        '画像を読み込めません。もう一度お試しください。'
+    } finally {
+      if(pending === request) pending = null
+    }
   }
   back.onclick = () => move(-1)
   next.onclick = () => move(1)
@@ -144,8 +185,9 @@ const opening02 = (() => {
         if(!response.ok) throw Error(response.status)
         routes = (await response.json()).routes
       }
-      if(!form.isConnected) return
       cuts = routes[profile.mode]
+      const first = await prepare(still(cuts[0]))
+      if(!form.isConnected) return
       const [y,m,d] = profile.baby.split('-').map(Number)
       birth = y+'年'+m+'月'+d+'日'
       index = 0
@@ -154,7 +196,7 @@ const opening02 = (() => {
       lastAction = performance.now()
       document.body.append(dialog)
       dialog.showModal()
-      render()
+      render(first)
     } catch(error){
       if(dialog.open) close()
       if(form.isConnected) document.getElementById('err').textContent =

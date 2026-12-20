@@ -18,10 +18,6 @@ body:has(#opening02[open]) { overflow:hidden }
 .op-art img:is(.tr,.br) { left:-100% }
 .op-art img:is(.bl,.br) { top:auto; bottom:0 }
 .op-art .cry-grade { filter:hue-rotate(7deg) saturate(.89) }
-@media (prefers-reduced-motion:no-preference) {
-  .op-fade { animation:op-fade .4s ease-out }
-  @keyframes op-fade { from {opacity:0} to {opacity:1} }
-}
 .op-dialogue {
   display:flex; flex-direction:column; justify-content:safe center; gap:5px;
   min-height:126px; padding:12px 14px; border:1px solid #665144; background:#181313;
