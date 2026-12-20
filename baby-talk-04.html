@@ -248,6 +248,8 @@ body.compact .title-menu button:enabled:is(:hover,:active,:focus-visible){backgr
 <script src="baby-boost/game.js"></script>
 <link rel="stylesheet" href="opening-02.css">
 <script defer src="opening-02.js"></script>
+<link rel="stylesheet" href="mobile-04.css">
+<script src="mobile-04.js"></script>
 </head><body><main><header><span>HATSUNEX MEMORY PROJECT</span><span>α 0.8.4</span></header><div id="app"></div><div class="foot">© HATSUNEX / 占術を題材にした創作ゲーム</div></main><script>
 
 'use strict';
@@ -844,7 +846,7 @@ case'result':{let k=S.end;let texts={now:'この子がどこから来たのか�
 case'notebook':{let q=questions();h=`<h2>きおく帳</h2><p>${D.known.length} / 19　残り ${19-D.known.length}</p>${presentPanel()}${['はじまりの記憶','前の人生',D.p.mode==='self'?'これからのこと':'あなたを選んだ理由'].map((n,c)=>`<div class="panel"><h3>${n}</h3>${q.map((x,i)=>x[3]===c?`<div class="entry">${D.known.includes(i)?`<small>${esc(x[0])}</small><br>${esc(memoryText(i,x[1]))}`:'<span class="muted">？？？？？</span>'}</div>`:'').join('')}</div>`).join('')}${oddPanel()}<div class="panel">${lifeReveal()}</div>${btn('戻る','back()')}`;break}
 case'collection':h=`<h2>称号</h2><div class="panel">${Object.entries(awards).map(([k,v])=>`<div class="entry">${D.awards.includes(k)?`<b>${v[0]}</b><br><small>${v[1]}</small>`:'？？？？？'}</div>`).join('')}</div><h2>エンディング</h2><div class="panel">${Object.entries(endings).map(([k,v])=>`<div class="entry">${D.ends.includes(k)?v:'？？？？？'}</div>`).join('')}</div>${btn('戻る','back()')}`;break;
 case'quit':h=`<div class="ending"><small>ENDING</small><h2>石のいらない日々</h2>明日も、きっと泣くだろう。\n何を考えているのか、わからないこともあるだろう。\n\nそれでも、あなたはそばにいる。</div>${btn('タイトルへ',"go('title')")}${btn('やっぱり露店へ行く','shop()','sub')}`;break;
-case'settings':h=`<h2>設定</h2><div class="panel">α0.8.4 ／ セーブはブラウザ内に保存。<p>占術：数秘術（マスターナンバー保持）、太陽星座・平均月の交点（日本時間正午相当の近似計算）。出生時刻・場所は使用しません。境界日は実際の星座と異なる場合があります。九星気学は未実装です。</p><p>前世と親子の物語は創作です。日常会話も実際の好みや過去を判定するものではありません。α0.1・α0.2とは別のセーブです。</p></div>${D?btn('セーブをJSONで書き出す','exportSave()')+btn('セーブデータを消去','resetSave()','danger'):''}${btn('戻る','back()')}`;break;
+case'settings':h=`<h2>設定</h2><div class="panel">α0.8.4 ／ ${trial04===null?'セーブはブラウザ内に保存。':'スマホ試遊中の進行は保存されません。'}<p>占術：数秘術（マスターナンバー保持）、太陽星座・平均月の交点（日本時間正午相当の近似計算）。出生時刻・場所は使用しません。境界日は実際の星座と異なる場合があります。九星気学は未実装です。</p><p>前世と親子の物語は創作です。日常会話も実際の好みや過去を判定するものではありません。α0.1・α0.2とは別のセーブです。</p></div>${D&&trial04===null?btn('セーブをJSONで書き出す','exportSave()')+btn('セーブデータを消去','resetSave()','danger'):''}${btn('戻る','back()')}`;break;
 }app.innerHTML=h+(saveError?'<p class="warning">この環境ではセーブに失敗しました。画面を閉じると記録が失われる場合があります。</p>':'');updateBaby80();fitScreen();let newActions=screen==='play'&&S?.mode==='actions'?document.querySelector('.choices.actions'):null;if(newActions){newActions.scrollTop=oldScroll;if(tabHasOdd('actions')&&(!oldActions||oldContext!==(newActions.querySelector?.('.odd-context')?.textContent||'')))newActions.scrollTop=newActions.scrollHeight;}}
 function resume(){if(!D.intro){if(S){introStep=0;go('home')}else{introStep=0;go('intro')}}else if(S?.endingPending)go('closing');else if(S?.dreamPending&&!S.end){introStep=0;go('home');}else if(S?.end)go('result');else if(S?.morningPending)go('morning');else if(S?.black&&new Set(S.asked.filter(i=>i>=0&&i<19)).size>=19)go('blacklast');else if(S)go('play');else shop()}
 Object.assign(awards,{avoid:['見なかったことにする','今夜は電気をつけて寝ましょう。'],return:['連れ戻した人','どこに行っていたのかは、聞かないことにしましょう。']});Object.assign(endings,{return:'おかえり'});
@@ -863,7 +865,19 @@ function energyBadge(strip=false){
 function navTab(k,t,selected){return `<button type="button" aria-pressed="${selected===k}" class="${selected===k?'selected':''}${tabHasOdd(k)?' linked-tab':''}" onclick="setTab('${k}')">${esc(t)}</button>`}
 
 function playHTML(){let tab=S.black?'today':['actions','speech','care'].includes(S.mode)?S.mode:'today';if(S.mode!==tab)S.mode=tab;let q=questions(),odd=S.black?0:S.odd,level=odd>=12?4:odd>=9?3:odd>=7?2:odd>=5?1:0;let items=tab==='care'?careMenu():tab==='actions'?actionMenu():tab==='speech'?speechMenu():questionMenu();return `<div class="playframe depth${level}" style="--rows3:${Math.max(4,Math.ceil(actionSlots().length/3))};--rows4:${Math.max(4,Math.ceil(actionSlots().length/4))}"><div class="playtop"><div class="babyname"><small>${D.p.mode==='self'?'夢の中':'深夜・寝室'}</small><b>${esc(D.p.name)}</b><small>生後6ヶ月</small></div></div>${scene(baby()+sceneMenu(),S.black?'dark':'')}${energyBadge(true)}<div class="stats" ${S.black?'style="visibility:hidden"':''}><div><small>ごきげん</small><div class="bar"><i style="width:${S.mood}%"></i></div></div><div><small>${S.sleep>=82?"眠気・もうすぐ眠りそう":"眠気"}</small><div class="bar sleep"><i style="width:${S.sleep}%"></i></div></div></div>${reviewMessage?dialog(reviewMessage):currentTalk81()}<div class="tabs ${S.black?'single-tab':'four-tabs'}">${(S.black?[['today','きいてみる']]:[['actions','ふれあう'],['today','きいてみる'],['speech','語りかける'],['care','お世話する']]).map(([k,t])=>navTab(k,t,tab)).join('')}</div><div class="choices ${tab==='actions'?'actions':tab==='care'?'questions care':tab==='speech'?'speech-choices':'questions'}">${S.turned?'<small class="turned-note">後ろを見ている。</small>':S.black&&S.asked.length>=19?btn('笑いかける',"finish('black')"):items||'<small>今は、ほかに聞きたいことが思い浮かばない。</small>'}</div><div class="memory-progress">${S.black?'過去 '+S.asked.length+'/19':'過去 '+D.known.length+'/19　・　今のこの子 '+presentCount()+'/10'}</div><div class="playfoot">${btn('きおく帳',"nav('notebook')",'sub')}${logButton81()}${btn('今日はここまで',"voluntaryStop()",'sub')}${btn('タイトル',"go('title')",'sub')}</div></div>`}
-function fitScreen(){let main=document.querySelector('main'),v=window.visualViewport;let height=Math.floor(v?.height||window.innerHeight);document.documentElement.style.setProperty('--vhpx',height+'px');let compact=['play','shop','bought','intro','home','blacklast','morning','closing','title','who','quit'].includes(screen);document.body.classList.toggle('compact',compact);main.style.transform='';main.style.width='';if(compact&&main.scrollHeight>height){let scale=Math.min(1,height/main.scrollHeight);main.style.transform=`scale(${scale})`;}}
+function fitScreen(){
+  const main=document.querySelector('main'),v=window.visualViewport;
+  // A pinch changes the visual scale, not the game's layout viewport.
+  const visible=Math.floor(v && Math.abs(v.scale-1)<.01 ? Math.min(v.height,innerHeight) : innerHeight);
+  document.documentElement.style.setProperty('--vhpx',visible+'px');
+  const compact=['play','shop','bought','intro','home','blacklast','morning','closing','title','who','quit'].includes(screen);
+  document.body.classList.toggle('compact',compact);
+  const height=visible-(compact?parseFloat(getComputedStyle(document.body).paddingBottom):0);
+  main.style.setProperty('--vhpx',height+'px');
+  main.style.transform='';
+  main.style.width='';
+  if(compact && main.scrollHeight>height)main.style.transform='scale('+height/main.scrollHeight+')';
+}
 window.addEventListener('resize',fitScreen);window.visualViewport?.addEventListener('resize',fitScreen);
 // alpha 0.5.1: preserve existing save key and migrate lazily.
 const careLabels={milk:'ミルクをあげる',diaper:'おむつを替える',clothes:'お着替えをする'};
