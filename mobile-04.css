@@ -1,6 +1,6 @@
 /* Keep scrolling and pinch zoom available; only the hold-to-fly deck
    retains the game's existing touch-action:none. */
-:where(main, #opening02, #log81, .film80),
+:where(main, #opening02, #log81, .film80, .op-stage, .op-dialogue, .dialog, .entries81, .choices),
 :where(main, #opening02, #log81, .film80) :where(button,a,img,video,canvas,svg) {
   touch-action:manipulation;
   -webkit-touch-callout:none;

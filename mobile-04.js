@@ -10,6 +10,10 @@
   // Filter a second touch at the same position even if the first one
   // replaced the button. Leave keyboard activation and pointer holds alone.
   let last
+  // A correction after validation is a new action even at the same coordinates.
+  for(const type of ['input','change']){
+    document.addEventListener(type,()=>{ last=undefined },true)
+  }
   document.addEventListener('click',event=>{
     const button = event.target.closest('button,a')
     if(!button || !button.closest(area) || button.id==='boost' || !event.detail) return
