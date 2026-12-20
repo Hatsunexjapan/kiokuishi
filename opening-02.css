@@ -1,0 +1,61 @@
+body:has(#opening02[open]) { overflow:hidden }
+#opening02::backdrop { background:#0d0b0c }
+#opening02 {
+  border:0; margin:auto; width:min(100%,480px); max-width:100%;
+  height:100vh; height:100dvh; max-height:100dvh;
+  padding:8px 10px max(8px,env(safe-area-inset-bottom));
+  background:radial-gradient(ellipse at top,#2b211c,#171311 55%,#110e10);
+  color:#e4d3bd; font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+}
+#opening02[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:8px }
+.op-progress { display:flex; justify-content:space-between; color:#aa9987; font:11px/1.3 system-ui }
+.op-stage { display:flex; overflow:auto }
+.op-panel { margin:auto; flex:none; width:min(100%,92.44dvh) }
+.op-art { aspect-ratio:16/9; position:relative; overflow:hidden; background:#0c0b0d }
+.op-art img,.op-art video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain }
+/* 絵コンテの1区画だけを窓に収め、画像自体の縦横比を保つ。 */
+.op-art img:is(.tl,.tr,.bl,.br) { width:200%; height:auto; max-width:none }
+.op-art img:is(.tr,.br) { left:-100% }
+.op-art img:is(.bl,.br) { top:auto; bottom:0 }
+.op-art .cry-grade { filter:hue-rotate(7deg) saturate(.89) }
+@media (prefers-reduced-motion:no-preference) {
+  .op-fade { animation:op-fade .4s ease-out }
+  @keyframes op-fade { from {opacity:0} to {opacity:1} }
+}
+.op-dialogue {
+  display:flex; flex-direction:column; justify-content:safe center; gap:5px;
+  min-height:126px; padding:12px 14px; border:1px solid #665144; background:#181313;
+}
+.op-label {
+  font-size:14px; font-weight:600; letter-spacing:.1em; line-height:1.4;
+  border-left:3px solid currentColor; padding-left:8px;
+}
+.op-label[data-role=baby] { color:#e8b87c }
+.op-label[data-role=vendor] { color:#bcb1da }
+.op-text { white-space:pre-line; line-height:1.65; font-size:17px; line-break:strict; overflow-wrap:break-word }
+.op-text span { display:inline-block; max-width:100%; white-space:normal }
+.op-panel.offer .op-art { aspect-ratio:760/428 }
+.op-panel.offer .op-dialogue { height:174px; overflow:auto }
+.op-panel.no-art .op-dialogue { min-height:180px; text-align:center; text-wrap:balance }
+.op-controls { display:grid; grid-template-columns:72px 1fr; gap:7px }
+.op-controls button {
+  margin:0; min-height:44px; padding:9px 12px; font-size:16px; line-height:1.35;
+  background:#2b211c; border:1px solid #665144; border-radius:5px;
+}
+.op-controls button.primary { background:#523d2b; border-color:#a08060 }
+.op-controls button:active { background:#48382c }
+.op-controls button:focus-visible { outline:2px solid #eaca9d; outline-offset:2px }
+@media(max-height:540px) {
+  .op-panel { width:min(100%,74.66dvh) }
+  .op-panel.offer .op-dialogue { height:145px }
+  .op-dialogue { min-height:82px; padding:7px 9px; gap:3px }
+  .op-text { font-size:15px; line-height:1.4 }
+  .op-label { font-size:12px }
+  .op-panel.no-art .op-dialogue { min-height:90px }
+}
+@media(max-height:420px) {
+  .op-panel { width:min(100%,67.55dvh) }
+  .op-panel.offer .op-dialogue { height:130px }
+  .op-dialogue,.op-panel.no-art .op-dialogue { min-height:68px; padding:5px 8px }
+  .op-text { font-size:14px }
+}
