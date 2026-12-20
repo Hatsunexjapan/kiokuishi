@@ -1,3 +1,4 @@
+const phase3 = process.env.TITLE_ENTRY === 'baby-talk-03.html'
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const {chromium} = require('playwright')
@@ -19,7 +20,7 @@ async function run(){
       }
       await r.fulfill({path:path.join(__dirname,'..',file)})
     })
-    await page.goto('https://test.invalid/baby-talk-02.html')
+    await page.goto('https://test.invalid/'+(process.env.TITLE_ENTRY||'baby-talk-02.html'))
     await page.evaluate(()=>{chosenMode='self';go('register')})
     const shot = async name=>{
       if(process.env.SHOTS) await page.screenshot({path:path.join(process.env.SHOTS,name+'.png')})
@@ -45,14 +46,14 @@ async function run(){
       if(height===360) assert(dims.height>height)
       if(height===844 || height===667) await shot('form'+width)
     }
-    for(const id of ['horror','consent']){
+    for(const id of phase3?['horror']:['horror','consent']){
       const row = page.locator('label:has(#'+id+')')
       const box = await row.boundingBox()
       assert(box.height>=44)
       await row.tap({position:{x:box.width-12,y:22}})
       assert(await page.isChecked('#'+id))
     }
-    await page.evaluate(()=>{chosenMode='child';go('register');$('baby').value='2001-04-05';$('consent').checked=true;register()})
+    await page.evaluate(()=>{chosenMode='child';go('register');$('baby').value='2001-04-05';if($('consent')) $('consent').checked=true;register()})
     await page.waitForSelector('#opening02[open]')
     await Promise.race([requested,page.waitForTimeout(4000).then(()=>assert.fail('missing preload'))])
     await page.evaluate(()=>{window.frame1=document.querySelector('.op-art img')})

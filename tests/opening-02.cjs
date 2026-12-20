@@ -1,3 +1,4 @@
+const phase3 = process.env.TITLE_ENTRY === 'baby-talk-03.html'
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
@@ -19,7 +20,7 @@ async function run(){
     const errors = []
     p.on('pageerror',e=>errors.push(e.message))
     await p.route('https://test.invalid/**',r=>r.fulfill({path:path.join(root,new URL(r.request().url()).pathname)}))
-    await p.goto('https://test.invalid/baby-talk-02.html')
+    await p.goto('https://test.invalid/'+(process.env.TITLE_ENTRY||'baby-talk-02.html'))
     const click = name=>p.getByRole('button',{name,exact:true}).tap()
     const saved = ()=>p.evaluate(()=>localStorage.getItem(KEY))
     const step = async (back=false)=>{
@@ -34,15 +35,17 @@ async function run(){
     const shots = process.env.SHOTS
     let controlTop
     await click('はじめから')
-    await click('同意して進む')
+    if(!phase3) await click('同意して進む')
     for(const [mode,name,count] of [['child','大切なわが子',19],['self','小さな頃の自分',18],['other','まだ見ぬ誰か',22]]){
       assert.equal(routes[mode].length,count)
       await click(name)
       assert.equal(await p.isChecked('#horror'),mode!=='self')
-      await p.fill('#baby','2024-02-29')
+      if(phase3) assert.equal(await p.locator('#consent').count(),0)
+      else await p.fill('#baby','2024-02-29')
       await click('届け出る')
       assert(await p.textContent('#err'))
-      await p.check('#consent')
+      if(phase3) await p.fill('#baby','2024-02-29')
+      else await p.check('#consent')
       await click('届け出る')
       await p.waitForSelector('#opening02[open]')
       if(mode==='child'){

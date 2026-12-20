@@ -1,3 +1,4 @@
+const phase3 = process.env.TITLE_ENTRY === 'baby-talk-03.html'
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const path=require('node:path')
@@ -27,7 +28,7 @@ const path=require('node:path')
     }
     if(process.env.TITLE_CAPTURE) await page.screenshot({path:process.env.TITLE_CAPTURE})
     await menu.first().tap()
-    await screen('notice')
+    await screen(phase3?'who':'notice')
     await page.getByText('戻る',{exact:true}).tap()
     await menu.last().tap()
     await screen('settings')
@@ -47,8 +48,12 @@ const path=require('node:path')
     await page.evaluate(raw=>localStorage.setItem(KEY,raw),original)
     await page.goto(root+(process.env.TITLE_ENTRY||'baby-talk-01.html'))
     assert.equal(await page.locator('.title-menu button:enabled').count(),5)
-    page.once('dialog',dialog=>dialog.dismiss())
+    if(!phase3) page.once('dialog',dialog=>dialog.dismiss())
     await menu.first().tap()
+    if(phase3){
+      await screen('who')
+      await page.getByText('戻る',{exact:true}).tap()
+    }
     await screen('title')
     for(const [index,name] of [[2,'notebook'],[3,'collection'],[4,'settings']]){
       await menu.nth(index).tap()
