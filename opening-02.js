@@ -23,7 +23,6 @@ const opening02 = (() => {
     <div class="op-controls">
       <button type="button">戻る</button><button type="button" class="primary">次へ</button>
     </div>`
-  document.body.append(dialog)
   const find = selector => dialog.querySelector(selector)
   const panel = find('.op-panel'), art = find('.op-art')
   const label = find('.op-label'), text = find('.op-text')
@@ -116,6 +115,7 @@ const opening02 = (() => {
     art.replaceChildren()
     delete art.dataset.key
     dialog.close()
+    dialog.remove()
   }
   function move(delta){
     const now = performance.now()
@@ -152,6 +152,7 @@ const opening02 = (() => {
       back.textContent = '戻る'
       find('.op-progress span').textContent = names[profile.mode]
       lastAction = performance.now()
+      document.body.append(dialog)
       dialog.showModal()
       render()
     } catch(error){
