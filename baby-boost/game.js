@@ -107,9 +107,10 @@ for(const section of root.querySelectorAll('.tabs,.choices,.playfoot')){
 const cg=$('#cg').getContext('2d'),lcd=$('#lcd').getContext('2d')
 const boost=$('#boost'),msg=$('#message')
 let phase='loading',elapsed=0,clock=0,g,owner=null
+let touchOwner=false
 let effects=[],faceUntil=0,reaction=0
 function release(){
- owner=null;boost.classList.remove('down')
+ owner=null;touchOwner=false;boost.classList.remove('down')
 }
 function enter(next){
  phase=next;elapsed=0
@@ -170,10 +171,15 @@ boost.onpointerdown=e=>{
  e.preventDefault()
  if(owner!==null||e.button!==0)return
  boost.setPointerCapture(e.pointerId);press(e.pointerId)
+ touchOwner=owner===e.pointerId && e.pointerType==='touch'
 }
 for(const evt of ['pointerup','pointercancel','lostpointercapture']){
  boost.addEventListener(evt,e=>{if(owner===e.pointerId)release()})
 }
+// Some browser interruptions can end a touch without a matching pointercancel.
+boost.addEventListener('touchcancel',e=>{
+ if(touchOwner && !e.targetTouches.length)release()
+},options)
 window.addEventListener('keydown',e=>{
  if(e.code==='Space'&&!boost.disabled){e.preventDefault();if(!e.repeat)press('key')}
 },options)

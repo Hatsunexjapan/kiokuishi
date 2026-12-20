@@ -109,7 +109,15 @@ async function run(){
     await released()
     await p.waitForFunction(()=>flight().v>0,null,{timeout:2000})
     await touch('touchStart')
+    // CDP can acknowledge touchCancel before the renderer dispatches it.
+    await p.evaluate(()=>{
+      $('boost').addEventListener('touchcancel',()=>{
+        window.cancelReleased=flight().owner===null
+      },{once:true})
+    })
     await touch('touchCancel')
+    await p.waitForFunction(()=>window.cancelReleased!==undefined,null,{timeout:2000})
+    assert(await p.evaluate(()=>window.cancelReleased))
     await released()
     await p.mouse.move(box.x+15,box.y+12)
     await p.mouse.down()
@@ -117,14 +125,17 @@ async function run(){
     await p.mouse.up()
     await released()
     await p.keyboard.down('Space')
+    await p.evaluate(()=>$('boost').dispatchEvent(new TouchEvent('touchcancel')))
     assert.equal(await p.evaluate(()=>flight().owner),'key')
     await p.keyboard.up('Space')
     await released()
-    for(const event of ['lostpointercapture','blur','visibilitychange','pagehide']){
+    for(const event of ['touchcancel','lostpointercapture','blur','visibilitychange','pagehide']){
       await touch('touchStart')
       assert(await p.evaluate(()=>flight().owner!==null))
       await p.evaluate(type=>{
-        if(type==='lostpointercapture'){
+        if(type==='touchcancel'){
+          $('boost').dispatchEvent(new TouchEvent('touchcancel'))
+        } else if(type==='lostpointercapture'){
           $('boost').dispatchEvent(new PointerEvent(type,{pointerId:flight().owner}))
         } else (type==='visibilitychange'?document:window).dispatchEvent(new Event(type))
       },event)
