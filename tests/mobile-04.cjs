@@ -49,6 +49,8 @@ async function run(){
     await p.locator('.title-menu button').first().tap()
     await p.getByText('大切なわが子',{exact:true}).tap()
     await p.fill('#name','なまえ')
+    assert(await allowed('#name','touchstart'))
+    assert(await p.evaluate(()=>document.activeElement===$('name')))
     for(const type of ['contextmenu','selectstart','dragstart']){
       assert(await allowed('#name',type))
       assert(!await allowed('.birth-actions button',type))
@@ -70,6 +72,7 @@ async function run(){
     for(const [width,height] of [[320,430],[375,667],[844,390],[390,510],[390,844]]){
       await p.setViewportSize({width,height})
       await p.waitForFunction(h=>document.documentElement.style.getPropertyValue('--vhpx')===h+'px',height)
+      await p.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight))
       const gap = await p.evaluate(()=>innerHeight-document.querySelector('.playfoot').getBoundingClientRect().bottom)
       console.log(width,height,'bottom gap',gap)
       assert(gap>=43)
@@ -91,9 +94,17 @@ async function run(){
     const released=async()=>{
       assert(await p.evaluate(()=>flight().owner===null&&!$('boost').classList.contains('down')))
     }
+    await p.evaluate(()=>{
+      $('boost').focus({preventScroll:true})
+      $('boost').addEventListener('touchstart',e=>{
+        window.holdTest=[e.cancelable,e.defaultPrevented,document.activeElement!==$('boost')]
+      },{once:true})
+    })
     await touch('touchStart')
-    await p.waitForTimeout(620)
+    await p.waitForTimeout(850)
+    assert.deepEqual(await p.evaluate(()=>window.holdTest),[true,true,true])
     assert(await p.evaluate(()=>flight().v<0 && $('boost').classList.contains('down')))
+    await shot('flight')
     await touch('touchEnd')
     await released()
     await p.waitForFunction(()=>flight().v>0,null,{timeout:2000})
@@ -123,6 +134,11 @@ async function run(){
     console.log('BOOST hold, rise, release, descent, cancel, outside release, Space, lost capture, blur, visibility and pagehide OK')
     await p.waitForFunction(()=>!rescuing,null,{timeout:60000})
     assert(await p.evaluate(()=>S.boostUsed&&!S.boostPending && screen==='play' && S.mood>=15))
+    for(const selector of ['.tabs','.playfoot','.choices']){
+      assert(await p.locator(selector).isVisible())
+      assert(!await p.locator(selector).evaluate(el=>el.inert))
+    }
+    await shot('returned')
     await isolated()
     assert.deepEqual(errors,[])
     console.log('Trial isolation, input, double tap, return to play OK')
