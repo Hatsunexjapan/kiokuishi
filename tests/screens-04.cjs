@@ -42,7 +42,7 @@ async function main(){
         if(stage==='play'){
           assert(menu.every(Boolean))
           assert(scene.width>=Math.min(width,480)-18)
-          if(height<600) assert(info.page>height)
+          assert(menu[0].bottom+43<=info.page+1)
         } else {
           assert(!menu.some(Boolean))
           if(stage==='lift'){
