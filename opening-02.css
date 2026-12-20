@@ -1,17 +1,29 @@
 body:has(#opening02[open]) { overflow:hidden }
 #opening02::backdrop { background:#0d0b0c }
+/* 本編のfitScreenがvisualViewportのresize時にも更新する可視高さ。 */
 #opening02 {
-  border:0; margin:auto; width:min(100%,480px); max-width:100%;
-  height:100vh; height:100dvh; max-height:100dvh;
-  padding:8px 10px max(8px,env(safe-area-inset-bottom));
+  --visible:min(100dvh,var(--vhpx,100dvh));
+  --bottom:max(16px,env(safe-area-inset-bottom));
+  --copy:clamp(138px,calc(var(--visible) * .29),180px);
+  --frame:min(100%,max(265px,calc((var(--visible) - var(--bottom) - var(--copy) - 96px) * 1.7757)));
+  border:0; margin:0 auto; top:0; width:min(100%,480px); max-width:100%;
+  height:var(--visible); max-height:var(--visible); padding:8px 10px var(--bottom);
   background:radial-gradient(ellipse at top,#2b211c,#171311 55%,#110e10);
   color:#e4d3bd; font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
 }
-#opening02[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:8px }
+@media(max-width:600px),(pointer:coarse) {
+  #opening02 { --bottom:max(64px,calc(env(safe-area-inset-bottom,0px) + 44px)) }
+}
+#opening02[open] {
+  display:grid; grid-template-rows:auto minmax(0,auto) auto;
+  align-content:center; gap:10px;
+}
+.op-progress,.op-stage,.op-controls { width:var(--frame); justify-self:center; min-width:0 }
 .op-progress { display:flex; justify-content:space-between; color:#aa9987; font:11px/1.3 system-ui }
-.op-stage { display:flex; overflow:auto }
-.op-panel { margin:auto; flex:none; width:min(100%,92.44dvh) }
-.op-art { aspect-ratio:16/9; position:relative; overflow:hidden; background:#0c0b0d }
+.op-stage { overflow:auto }
+.op-panel { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto var(--copy) }
+.op-art,.op-panel.no-art::before { grid-area:1/1; aspect-ratio:760/428; width:100% }
+.op-art { position:relative; overflow:hidden; background:#0c0b0d }
 .op-art img,.op-art video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain }
 /* 絵コンテの1区画だけを窓に収め、画像自体の縦横比を保つ。 */
 .op-art img:is(.tl,.tr,.bl,.br) { width:200%; height:auto; max-width:none }
@@ -20,7 +32,7 @@ body:has(#opening02[open]) { overflow:hidden }
 .op-art .cry-grade { filter:hue-rotate(7deg) saturate(.89) }
 .op-dialogue {
   display:flex; flex-direction:column; justify-content:safe center; gap:5px;
-  min-height:126px; padding:12px 14px; border:1px solid #665144; background:#181313;
+  grid-area:2/1; min-height:0; overflow:auto; padding:12px 14px; border:1px solid #665144; background:#181313;
 }
 .op-label {
   font-size:14px; font-weight:600; letter-spacing:.1em; line-height:1.4;
@@ -30,30 +42,22 @@ body:has(#opening02[open]) { overflow:hidden }
 .op-label[data-role=vendor] { color:#bcb1da }
 .op-text { white-space:pre-line; line-height:1.65; font-size:17px; line-break:strict; overflow-wrap:break-word }
 .op-text span { display:inline-block; max-width:100%; white-space:normal }
-.op-panel.offer .op-art { aspect-ratio:760/428 }
-.op-panel.offer .op-dialogue { height:174px; overflow:auto }
-.op-panel.no-art .op-dialogue { min-height:180px; text-align:center; text-wrap:balance }
-.op-controls { display:grid; grid-template-columns:72px 1fr; gap:7px }
+/* 文字のみでも絵と本文を合わせた高さを確保し、操作列を動かさない。 */
+.op-panel.no-art::before { content:"" }
+.op-panel.no-art .op-dialogue { grid-row:1/3; text-align:center; text-wrap:balance }
+.op-controls { display:grid; grid-template-columns:minmax(max-content,1fr) 2fr; gap:8px }
 .op-controls button {
-  margin:0; min-height:44px; padding:9px 12px; font-size:16px; line-height:1.35;
+  margin:0; min-height:44px; padding:9px 8px; white-space:nowrap; font-size:16px; line-height:1.35;
   background:#2b211c; border:1px solid #665144; border-radius:5px;
 }
 .op-controls button.primary { background:#523d2b; border-color:#a08060 }
 .op-controls button:active { background:#48382c }
 .op-controls button:focus-visible { outline:2px solid #eaca9d; outline-offset:2px }
-@media(max-height:540px) {
-  .op-panel { width:min(100%,74.66dvh) }
-  .op-panel.offer .op-dialogue { height:145px }
-  .op-dialogue { min-height:82px; padding:7px 9px; gap:3px }
+@media(max-height:580px),(max-width:359px) {
+  .op-dialogue { padding:7px 9px; gap:3px }
   .op-text { font-size:15px; line-height:1.4 }
-  .op-label { font-size:12px }
-  .op-panel.no-art .op-dialogue { min-height:90px }
-}
-@media(max-height:420px) {
-  .op-panel { width:min(100%,67.55dvh) }
-  .op-panel.offer .op-dialogue { height:130px }
-  .op-dialogue,.op-panel.no-art .op-dialogue { min-height:68px; padding:5px 8px }
-  .op-text { font-size:14px }
+  .op-label { font-size:13px }
+  .op-controls button { font-size:15px; padding-inline:5px }
 }
 
 /* 出生届。狭い画面やキーボード表示中はページ全体をスクロールできる。 */
