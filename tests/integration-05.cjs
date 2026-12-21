@@ -76,7 +76,14 @@ async function run(){
       for(let i=1;i<=count;i++){
         await p.waitForFunction(progress=>document.querySelector('.op-progress span:last-child')?.textContent===progress,i+' / '+count)
         const cut=routes[mode][i-1]
-        assert.equal(await p.textContent('.op-controls .primary'),cut.button)
+        const pay={child:9,self:8,other:12}[mode]
+        assert.equal(await p.textContent('.op-controls .primary'),i===pay?'代金を支払う':cut.button)
+        assert.doesNotMatch(await p.innerText('#opening02'),/コイン|[0-9,]+円/)
+        if(i===pay-1)assert.equal(await p.textContent('.op-text'),'「そんなに高いものではございませんよ。」')
+        if(i===pay){
+          assert.equal(await p.textContent('.op-text'),'確かに、手が出ないほどの値段ではなかった。\nなんとなく興味が湧いて、代金を支払うことにした。')
+          await shot(mode+'-payment')
+        }
         assert.equal(await p.textContent('.op-label'),cut.speaker||'')
         if(cut.displayText.includes('{birthDateJapanese}'))assert.match(await p.innerText('.op-text'),/2024年2月29日/)
         if(i<count)await next()
@@ -125,6 +132,7 @@ async function run(){
       await screenIs('morning')
       await p.reload();await tap('つづきから');await screenIs('morning')
       await p.evaluate(()=>morningResult());await screenIs('result')
+      assert.match(await p.innerText('#app'),/累計 100円/)
       assert(await p.evaluate(()=>D.ends.includes(S.end)&&D.awards.includes('chat')))
       await tap('タイトルへ');await tap('称号・エンディング')
       await screenIs('collection')
@@ -133,6 +141,7 @@ async function run(){
       await tap('もう一度、あの露店へ行く')
       await screenIs('shop')
       assert.equal(await p.evaluate(()=>normalPrice()),500)
+      assert.match(await p.innerText('#app'),/普通に石を買う\s*500円/)
       await p.waitForTimeout(210);await p.locator('#app .primary').tap()
       await screenIs('bought')
       await p.waitForTimeout(210);await p.locator('#app .primary').tap()
