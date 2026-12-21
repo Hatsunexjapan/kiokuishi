@@ -2,6 +2,9 @@
 const opening05 = (() => {
   const root = 'assets/baby-talk/opening/'
   const names = {child:'大切なわが子', self:'小さな頃の自分', other:'まだ見ぬ誰か'}
+  // 確認室14の共通台本は維持し、工程⑤の初回購入文言だけを差し替える。
+  const paymentCut = {child:9, self:8, other:12}
+  const paymentText = '確かに、手が出ないほどの値段ではなかった。\nなんとなく興味が湧いて、代金を支払うことにした。'
   const roles = {'あなた':'player', '赤ちゃん':'baby', '老婆':'vendor'}
   const folders = {'child-board.png':'boards/', 'dream-board.png':'boards/',
                    'child-revisions.png':'provisional/'}
@@ -180,7 +183,12 @@ const opening05 = (() => {
         if(!response.ok) throw Error(response.status)
         routes = (await response.json()).routes
       }
-      cuts = routes[profile.mode]
+      const payment = paymentCut[profile.mode]
+      cuts = routes[profile.mode].map(cut => {
+        if(cut.cut === payment-1) return {...cut, displayText:'「そんなに高いものではございませんよ。」'}
+        if(cut.cut === payment) return {...cut, displayText:paymentText, button:'代金を支払う'}
+        return cut
+      })
       const first = await prepare(still(cuts[0]))
       if(!form.isConnected) return
       const [y,m,d] = profile.baby.split('-').map(Number)
