@@ -247,15 +247,15 @@ body.compact .title-menu button:enabled:is(:hover,:active,:focus-visible){backgr
 <script src="baby-boost/audio.js"></script>
 <script src="baby-boost/game.js"></script>
 <link rel="stylesheet" href="opening-02.css">
-<script defer src="opening-02.js"></script>
+<script defer src="opening-05.js"></script>
 <link rel="stylesheet" href="mobile-04.css">
 <script src="mobile-04.js"></script>
 </head><body><main><header><span>HATSUNEX MEMORY PROJECT</span><span>α 0.8.4</span></header><div id="app"></div><div class="foot">© HATSUNEX / 占術を題材にした創作ゲーム</div></main><script>
 
 'use strict';
-// The mobile trial never reads, writes or deletes a browser save.
-const trial04 = new URLSearchParams(location.search).get('trial');
-const $=id=>document.getElementById(id), app=$('app'), KEY='hatsunex.kioku.alpha.v4';
+// 工程⑤試遊版。従来版からの移行は読み取りだけ。以後は専用領域に保存する。
+const $=id=>document.getElementById(id), app=$('app');
+const LEGACY_KEY='hatsunex.kioku.alpha.v4', KEY=LEGACY_KEY+'.trial05';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const coins=n=>n.toLocaleString('ja-JP')+'コイン', clamp=n=>Math.max(0,Math.min(100,n));
 function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}function rng(seed){return ()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}function shuffle(a,r=Math.random){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -308,7 +308,7 @@ function birthMemory(){return D.birthMemory||birthLines[hash('birth|'+D.p.baby)%
 function questions(){let {life:l,m,f,a,oldname}=P;let mt=m?parentLines[themes[m.n]]:"いろんなことをおしえてくれる",ft=f?parentLines[themes[f.n]]:"いろんなことをおしえてくれる";let list= [
 ['お腹の中にいた時のこと覚えてる？','くらかったけど、こわくなかったよ。ずっとおとがしてた。',0,0],['ママの声は聞こえてた？','きこえてたよ。ママのこえ、ずっときいてた。',0,0],['パパの声も聞こえてた？','うん。わらうこえ、しってたよ。おなかにはいるまえから。',0,0],['生まれた時のこと覚えてる？',birthMemory(),0,0],['お腹の中では何をしてたの？','まってたの。まえのことをすこしずつわすれながら。',1,0,[0]],['お腹に来る前はどこにいたの？',l[2]+'。',1,1,[4]],['前にもママに会ったことがあるの？','かおはちがったけど、おんなじかんじがしたの。',1,2,[5]],['どんなところに住んでいたの？',l[3]+'。',2,1,[5]],['前は何をしていたの？',l[4]+'。',2,1,[5]],['前はどんな姿だったの？',l[5]+'。',2,1,[5]],['どうしてママを選んだの？','ママはね、'+mt+'ひとだったから。いっしょにいたかったの。',2,2,[1]],['どうしてパパを選んだの？','パパはね、'+ft+'ひとだったから。こんどはそばにいたかったの。',2,2,[2]],['何が一番好きだったの？',l[6]+'。',3,1,[8]],['前はどんな時が幸せだった？',pastHappiness(l),3,1,[7]],['前の人生でやり残したことはある？',l[7]+'。',3,1,[8]],['どうして二人のところに来たの？','ママは'+mt+'。パパは'+ft+'。ふたりと、いっしょにやってみたかったの。',3,2,[10,11]],['今度は何をしに生まれてきたの？','こんどはね、'+parentLines[signTags[a.north]]+'ことをおぼえたいの。',3,2,[14]],['生まれる前の世界はどんなところ？','おみずみたいなところ。でもね、いきができたよ。',2,0,[4]],['絵本を見て何か思い出した？','うん。'+l[2]+'。まえにも、こんなふうにみてた。',1,1,[5]]];if(D.p.mode==='self'||!D.p.mom||!D.p.dad){list[1]=['どんな声が好き？','やさしくはなしてくれるこえ。',0,0];list[2]=['どんなとき安心する？','ゆっくりまってくれるとき。',0,0];list[6]=['前にも誰かと会ったことがある？','なつかしいかんじがすること、あるよ。',1,2,[5]];list[10]=['どんなふうに過ごしたい？','すきなことをみつけたいな。',2,2,[1]];list[11]=['どんな人と一緒にいたい？','おはなしをきいてくれるひと。',2,2,[2]];list[15]=['これから何を楽しみにしてる？','まだしらないこと、いっぱいあるね。',3,2,[10,11]];}let journeys={開拓:'じぶんであるいてきたよ。いっぱいさがしたの。',調和:'おともだちとじゅんばんをまってたよ。',表現:'おそらでいろんなかたちをつくってたの。',安定:'まだかなあって、ずっとまってたきがする。',自由:'ながいすべりだいを、くるくるってきたよ。',愛情:'みんなであそんで、ひとりずつばいばいしたの。',探究:'ちいさいまどから、こっちをずっとみてたよ。',実現:'おなまえをよばれるまでまってたよ。',博愛:'ひかりみたいなところにいたよ。',直感:'こころのなかのかみさまと、おはなししてたよ。',構想:'おおきなまるをみんなでつくってたよ。',慈愛:'だれかがずっとそばにいてくれたよ。'};list[17]=['お腹に来る前は何をしてたの？',journeys[P.tags[0]]||journeys.探究,2,0,[4]];return list;}
 let chosenMode='child';let D=null,P=null,S=null,screen='title',shopStage=0,introStep=0,returnScreen='title',saveError=false;
-function load(){if(trial04!==null)return;try{let raw=localStorage.getItem(KEY);if(raw){D=JSON.parse(raw);P=D.profileVersion===2?profile(D.p):legacyProfile(D.p);S=D.session||null}}catch(e){saveError=true}}load();
+function load(){try{let raw=localStorage.getItem(KEY)??localStorage.getItem(LEGACY_KEY);if(raw && raw!=='null'){D=JSON.parse(raw);P=D.profileVersion===2?profile(D.p):legacyProfile(D.p);S=D.session||null}}catch(e){saveError=true}}load();
 // Capture the visible prompt before a choice changes the wording of related questions.
 // Only accepted interactions reach these hooks. Drawing, review and navigation never log.
 let pendingLine81=null;
@@ -381,7 +381,7 @@ function openLog81(){
  entries.scrollTop=entries.scrollHeight;
 }
 
-function save(){if(!D)return;record81();D.session=S;if(trial04!==null)return true;try{localStorage.setItem(KEY,JSON.stringify(D));return true}catch(e){saveError=true;return false}}
+function save(){if(!D)return;record81();D.session=S;try{localStorage.setItem(KEY,JSON.stringify(D));return true}catch(e){saveError=true;return false}}
 function btn(t,call,cls=''){return `<button class="${cls}" onclick="${call}">${esc(t)}</button>`}function go(x){screen=x;render()}function nav(x){returnScreen=screen;go(x)}function back(){go(returnScreen)}
 function stone(black=false){return `<svg viewBox="0 0 320 220" class="stone"><defs><linearGradient id="st" x2="1" y2="1"><stop stop-color="${black?'#817784':'#c1d4a0'}"/><stop offset=".45" stop-color="${black?'#302933':'#617c4c'}"/><stop offset="1" stop-color="${black?'#08060a':'#253425'}"/></linearGradient></defs><path d="M115 151L103 81L140 32L186 27L219 77L208 156L165 188L130 174Z" fill="url(#st)" stroke="#8c9580"/><path d="M140 32L151 92L186 27M103 81L151 92L219 77M151 92L165 188M151 92L208 156" stroke="#d2d9c2" opacity=".25" fill="none"/></svg>`}
 // Rendering only: expressions never consume a turn, random number or update save state.
@@ -437,7 +437,41 @@ const endings={sleep:'おやすみ',cry:'泣き出した夜',stop:'また明日'
 function award(k){if(!D.awards.includes(k)){D.awards.push(k);if(S)S.newAwards.push(k)}}
 Object.assign(awards,{chat:['ただのおしゃべり','それが一番、楽しかったのかもしれません。'],visitself:['会いに来てくれた人','今度は、あなたがそばにいてくれました。'],grown:['大きくなったね','あの日のあなたが、今日のあなたに会えました。']});Object.assign(endings,{daily:'なんでもない、特別な夜',self:'小さな私へ'});
 const prices=[100,500,1000,3000,5000,10000,30000,100000,500000,1000000,2000000,5000000];function normalPrice(){return prices[D.visits]??5000000+(D.visits-11)*1000000}
-function register(){let p={mode:chosenMode,horror:$('horror').checked,mom:$('mom').value,dad:$('dad').value,baby:$('baby').value,name:$('name').value.trim()||'あかちゃん',gender:$('gender').value};if(!p.baby){$('err').textContent='生年月日を入力してください。';return}if([p.mom,p.dad,p.baby].some(x=>x&&(x<'1900-01-01'||x>'2099-12-31'))){$('err').textContent='対応する生年月日は1900〜2099年です。';return}$('err').textContent='';opening02(p)}
+function register(){let p={mode:chosenMode,horror:$('horror').checked,mom:$('mom').value,dad:$('dad').value,baby:$('baby').value,name:$('name').value.trim()||'あかちゃん',gender:$('gender').value};if(!p.baby){$('err').textContent='生年月日を入力してください。';return}if([p.mom,p.dad,p.baby].some(x=>x&&(x<'1900-01-01'||x>'2099-12-31'))){$('err').textContent='対応する生年月日は1900〜2099年です。';return}$('err').textContent='';opening05(p)}
+// 最後のボタンまでは出生届をDに入れない。初夜に旧intro/homeや購入画面を経由しない。
+function commitOpening05(input,cuts){
+  const previous={D,P,S,pendingLine81};
+  try{
+    const p={...input};
+    if(p.gender==='random')p.gender=hash(p.baby+p.name)%2?'男の子':'女の子';
+    D={p,profileVersion:2,menuVersion:16,known:[],darkKnown:[],awards:[],ends:[],visits:0,total:0,intro:true,session:null,last:null,book:false,dailyKnown:[]};
+    P=profile(p);
+    S=null;
+    pendingLine81=null;
+    prepareNight05(false,prices[0]);
+    S.dreamPending=false;
+    // 実際に再生した末尾の会話だけを今夜の履歴に入れる（露店での会話は除外）。
+    let first=cuts.length;
+    while(first && ['あなた','赤ちゃん'].includes(cuts[first-1].speaker))first--;
+    let prompt='';
+    for(const {speaker,displayText} of cuts.slice(first)){
+      if(speaker==='あなた')prompt=displayText.replace(/^「|」$/g,'');
+      else{
+        S.talk81.push({text:prompt,spoken:!!prompt,answer:displayText,who:speaker});
+        prompt='';
+      }
+    }
+    if(!save())throw Error('trial05 save failed');
+  }catch(error){
+    ({D,P,S,pendingLine81}=previous);
+    console.error(error);
+    return false;
+  }
+  saveError=false;
+  introStep=shopStage=0;
+  returnScreen='title';
+  return true;
+}
 const intro=[['おめでとうございます。','赤ちゃんが生まれました。'],['それから半年が過ぎた。','慌ただしい毎日。仕事にも復帰した。'],['駅前の露店','仕事を終え、保育園へ迎えに向かう途中。駅前に、見慣れない露店が出ていた。'],['老婆','「赤ん坊が何を考えているのか、知りたいと思ったことはありませんか？」'],['老婆','「この石を持って話しかけてごらんなさい。何か聞こえるかもしれませんよ。」'],['老婆','「ただし、言葉を聞くたびに光は弱まります。この石が使えるのは一度だけ。また欲しくなったら、ここにお越しください。」']];
 const selfIntro=[['小さなあなたへ','まだ言葉を知らなかった頃の自分に、会えたら。'],['仕事帰り','いつもの道を歩いていた。'],['駅前の露店','駅前に、見慣れない露店が出ていた。'],['老婆','「小さな頃のあなたに、会ってみたいと思ったことはありませんか？」'],['老婆','「この石を枕元に置いて、眠ってください。会いたい頃の自分を、思い浮かべながら……」'],['老婆','「ただし、言葉を聞くたびに光は弱まります。一度きりの夢です。また欲しくなったら、ここにお越しください。」']];
 const selfHome=[['帰宅','言われたとおりに、枕元に石を置いた。'],['眠り','会いたい頃の自分を思い浮かべ、目を閉じる。'],['夢の中','どれくらい眠ったのだろう。どこか懐かしい匂いがする。'],['小さな私','目の前に、小さな赤ちゃんがいた。写真で何度も見たことのある顔。――わたしだ。'],['赤ちゃん','「……あれ？ だれかいるの？」'],['あなた','「……声、聞こえてる？」'],['赤ちゃん','「うん。」\n枕元に置いたはずの石が、夢の中でかすかに光った。']];
@@ -447,7 +481,8 @@ function dreamRepeat(){return D.p.mode==='self'&&D.visits>1}
 function homeSteps(){return dreamRepeat()?[['もう一度、夢の中へ','昨夜と同じように、石を枕元に置いて眠りについた。'],['再会','目を開けると、小さな自分がこちらを見つめていた。\n「'+stablePick('reunion'+D.visits,['……また、きてくれたの？','おかえり。まってたよ。','あ、きた。','また、おはなしするの？'])+'」']]:D.p.mode==='self'?selfHome:home}
 function nextHome(){introStep++;if(introStep>=homeSteps().length){introLog81();D.intro=true;S.dreamPending=false;if(dreamRepeat())S.msg='小さな自分は、あなたを見て微笑んだ。';save();go('play')}else render()}
 function enterPurchasedStone(){if(D.p.mode==='self'){introStep=0;S.dreamPending=true;save();go('home')}else go('play')}
-function buy(black,price,first=false){let previousLikes=S?.likedHistory||D.likedHistory||[];D.visits++;D.total+=price;S={talk81:[],dreamPending:D.p.mode==='self',previousLikes,likedHistory:[],recentLines:[],lastActions:{},refusal:false,pressure:0,careChain:0,black,price,mood:74,sleep:18,energy:100,trust:32,daily:[],dailyCount:0,normalQuestionCount:0,care:0,wakeCount:0,streak:0,odd:0,asked:[],darkAsked:[],newAwards:[],counts:{},milk:false,book:false,last:'',lastQ:-1,msg:'赤ちゃんがこちらを見ている。',who:'',mode:'today',armed:false,turned:false,peakOdd:0,returned:false,offers:[],qoffers:[],turn:0,end:null};if(black)award(price===666666?'list':price===300000?'deal':'receipt');if(D.visits>=10)award('regular');if(D.total>=1000000)award('million');rollActions();save();if(first){introStep=0;go('home')}else go('bought')}
+function prepareNight05(black,price){let previousLikes=S?.likedHistory||D.likedHistory||[];D.visits++;D.total+=price;S={talk81:[],dreamPending:D.p.mode==='self',previousLikes,likedHistory:[],recentLines:[],lastActions:{},refusal:false,pressure:0,careChain:0,black,price,mood:74,sleep:18,energy:100,trust:32,daily:[],dailyCount:0,normalQuestionCount:0,care:0,wakeCount:0,streak:0,odd:0,asked:[],darkAsked:[],newAwards:[],counts:{},milk:false,book:false,last:'',lastQ:-1,msg:'赤ちゃんがこちらを見ている。',who:'',mode:'today',armed:false,turned:false,peakOdd:0,returned:false,offers:[],qoffers:[],turn:0,end:null};if(black)award(price===666666?'list':price===300000?'deal':'receipt');if(D.visits>=10)award('regular');if(D.total>=1000000)award('million');rollActions()}
+function buy(black,price,first=false){prepareNight05(black,price);save();if(first){introStep=0;go('home')}else go('bought')}
 const dailyLabels=['今日は何が楽しかった？','何をして遊びたい？','どんな音が好き？','どんなところに行きたい？','何をしていると落ち着く？','苦手なことってある？','ママのどんなところが好き？','パパのどんなところが好き？','明日は何をしたい？','大きくなったら何をしたい？','何か伝えたいことはある？','何かしてほしいことはある？','大きくなった自分に、何か聞きたいことはある？'];
 const dailyTypes={開拓:['じぶんでできたこと！','あたらしいおもちゃ','カタカタっておと','まだいったことないところ','じぶんでさわれるとき','すぐてつだわれると、もうちょっとやりたくなる'],調和:['いっしょにわらったこと','おててをにぎるあそび','やさしいこえ','みんながいるところ','そばにいてくれるとき','おおきなおとがするとびっくりする'],表現:['おもちゃをおとしたら、おもしろいおとがしたの','おうたやいないいないばあ','たのしいおうた','おとがいっぱいするところ','いっしょにわらうとき','ずっとおなじあそびだとあきちゃう'],安定:['いつものおうた。つぎのおとをしってるもん','いつものおもちゃ','いつものおうた','よくしってるところ','ゆっくりおなじことをするとき','きゅうにかわるとびっくりする'],自由:['おそとにいったこと！','まどのそとをみること','かぜのおと','まだみたことないところ','すきなものをみているとき','ずっとおなじところにいるとあきちゃう'],愛情:['いっしょにだっこしたこと','ぬいぐるみとあそぶこと','やさしいこえ','すきなひとがいるところ','おててをにぎってもらうとき','さみしいときがある'],探究:['えほんのおなじところをなんかいもみたこと。みるたびにちがうものがあるんだよ','えほん、よんでほしいな','あめのおと','おほしさまがみえるところ','じっとなにかをみているとき','いそがされると、もうちょっとみたくなる'],実現:['じぶんでできそうだったこと','つみきをさわること','コトンっておと','ひろいところ','じぶんでできたとき','もうちょっとやりたいのにおわること'],博愛:['みんながわらったこと','どうぶつのえほん','とりのこえ','どうぶつがいるところ','やさしいこえをきくとき','おおきなこえにびっくりする'],直感:['ひかりがゆれたこと','すずのおとをきくこと','ちいさなすずのおと','ひかりがきれいなところ','しずかなおとをきくとき','おとがいっぱいだとびっくりする'],構想:['つみきがかさなったこと','つみきをみること','コトコトっておと','おもしろいものがあるところ','なにかをじっとみるとき','とちゅうでおわるともうすこしやりたい'],慈愛:['みんながにこにこしたこと','ぬいぐるみとあそぶこと','やさしいおうた','あったかいところ','わらいかけてもらうとき','びっくりするおとがにがて']};
 function dailyAnswer(i){let t=dailyTypes[P.tags[0]]||dailyTypes.探究;let alt=dailyTypes[P.tags[1]]||t;let a=[t[0],t[1],alt[2],t[3],t[4],alt[5],P.m?parentLines[themes[P.m.n]]+'ところ。':'やさしくはなすこえ。',P.f?parentLines[themes[P.f.n]]+'ところ。':'いっしょにあそぶこと。',t[1]+'、またしたいな。',parentLines[P.tags[0]]+'ひとになりたい。','いっしょにいるの、たのしいね。',t[1]+'。','いまは、すきなことできてる？ いっぱいわらってる？'];if(D.p.mode==='self'){a[4]='なにもできなくても、そばにいてくれるとき。';a[10]='すきなものを、すきっていってもいい？';a[11]='ちょっとだけ、だっこしてほしいな。'}return a[i]|| (i===13?'おもちゃであそんでるよ。':'いっしょにわらってくれるひと。')}
@@ -813,7 +848,7 @@ const shopQ=['もう少し良いものあったりしますか？','何か隠し
 function haggle(){shopStage++;render()}
 function quit(){if(!D.ends.includes('quit'))D.ends.push('quit');D.last='quit';save();go('quit')}
 function exportSave(){let blob=new Blob([JSON.stringify(D)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kioku-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function resetSave(){if(confirm('このブラウザの記憶とプロフィールをすべて消しますか？')){try{if(trial04===null)localStorage.removeItem(KEY)}catch(e){}D=P=S=null;go('title')}}
+function resetSave(){if(confirm('工程⑤試遊版の記憶とプロフィールをすべて消しますか？')){try{localStorage.setItem(KEY,'null')}catch(e){saveError=true;render();return}D=P=S=null;go('title')}}
 function titleHTML(){
   const saved=(label,action)=>D?btn(label,action):`<button disabled>${esc(label)}</button>`;
   return `<div class="title-art" role="img" aria-label="BABY TALK ― どこから来たのか教えてよ ―"></div>
@@ -828,7 +863,7 @@ function titleHTML(){
 function render(){if(rescuing)return;let oldActions=screen==='play'?document.querySelector('.choices.actions'):null,oldScroll=oldActions?.scrollTop||0,oldContext=oldActions?.querySelector?.('.odd-context')?.textContent||'';let h='';document.body.dataset.screen=screen;switch(screen){case'title':
   h=titleHTML();break;
 case'who':h=`<div class="center"><h2>あなたは、誰に会いたいですか？</h2><p class="muted">まだ、言葉を知らなかった頃のあの子に。</p></div>${btn('大切なわが子',"chosenMode='child';go('register')")}${btn('小さな頃の自分',"chosenMode='self';go('register')")}${btn('まだ見ぬ誰か',"chosenMode='other';go('register')")}${btn('戻る',"go('title')",'sub')}`;break;
-case'register':h=`<h2>出生届</h2><div class="panel birth-fields"><label>赤ちゃんの名前（ニックネーム）<input id="name" maxlength="24" placeholder="あかちゃん"></label><label>赤ちゃんの生年月日<input id="baby" type="date" min="1900-01-01" max="2099-12-31"></label><label>ママの生年月日（任意）<input id="mom" type="date" min="1900-01-01" max="2099-12-31"></label><label>パパの生年月日（任意）<input id="dad" type="date" min="1900-01-01" max="2099-12-31"></label><label>赤ちゃんの性別<select id="gender"><option value="random">おまかせ</option><option>女の子</option><option>男の子</option></select></label></div><div class="panel muted">今回の試遊はオープニングまでです。出生届の内容は保存されません。ゲームの運営者や外部サーバーへ送信する機能はありません。実名は不要です。架空の生年月日でも遊べます。共有端末では設定からデータを削除できます。</div><label class="birth-check"><input id="horror" type="checkbox" ${chosenMode==='self'?'':'checked'}>怪奇演出を有効にする</label><p id="err" class="warning"></p><div class="birth-actions">${btn('届け出る','register()','primary')}${btn('戻る',"go('title')",'sub')}</div>`;break;
+case'register':h=`<h2>出生届</h2><div class="panel birth-fields"><label>赤ちゃんの名前（ニックネーム）<input id="name" maxlength="24" placeholder="あかちゃん"></label><label>赤ちゃんの生年月日<input id="baby" type="date" min="1900-01-01" max="2099-12-31"></label><label>ママの生年月日（任意）<input id="mom" type="date" min="1900-01-01" max="2099-12-31"></label><label>パパの生年月日（任意）<input id="dad" type="date" min="1900-01-01" max="2099-12-31"></label><label>赤ちゃんの性別<select id="gender"><option value="random">おまかせ</option><option>女の子</option><option>男の子</option></select></label></div><div class="panel muted">オープニング終了時に、このブラウザの試遊用セーブを更新します。ゲームの運営者や外部サーバーへ送信する機能はありません。実名は不要です。架空の生年月日でも遊べます。共有端末では設定からデータを削除できます。</div><label class="birth-check"><input id="horror" type="checkbox" ${chosenMode==='self'?'':'checked'}>怪奇演出を有効にする</label><p id="err" class="warning"></p><div class="birth-actions">${btn('届け出る','register()','primary')}${btn('戻る',"go('title')",'sub')}</div>`;break;
 case'intro':{let [a,b]=(D.p.mode==='self'?selfIntro:intro)[introStep];h=`<h2>${a}</h2>${scene(introStep<2?baby():granny())}${dialog(b)}${btn(introStep===intro.length-1?'石を買う　'+coins(100):'次へ','nextIntro()','primary')}`;break}
 case'home':{let self=D.p.mode==='self',[a,b]=homeSteps()[introStep];h=`<h2>${a}</h2>${scene(dreamRepeat()?introStep===0?stone():baby():self&&introStep<3?stone():introStep===2?stone():baby(),self&&(dreamRepeat()?introStep>=1:introStep>=2)?'dream-scene':'')}${dialog(b)}${btn(introStep===homeSteps().length-1?'もう少し話してみる':'次へ','nextHome()','primary')}`;break}
 case'shop':{let price=normalPrice(),blackPrice=shopStage>=5?100000:shopStage>=4?300000:666666;let greet=D.last==='sleep'?'昨夜は、よく眠っていましたねぇ。':Object.hasOwn(darkRoutes,D.last)?'お部屋に、誰かいらっしゃいましたか？':D.last==='full'?'……たった一つで？ きっと、あの子はあなたに話したかったんでしょうねぇ。':'おやおや。またいらっしゃったんですねぇ。';let lines=[`「${greet} 今日は${coins(price)}になります。」`,'「もう少し良いもの、ですか……？ さあ、どうでしょうねぇ。」','「……仕方ありませんねぇ。こちらは普段、お客様にはお見せしないものなんですが。\nこちらでしたら、何度も足を運んでいただく必要はなくなるかもしれませんねぇ。」','「普段は出していませんからねぇ。それだけの価値があるものですよ。」','「…………。まあ、何度も来ていただいていますからねぇ。少しお安くしましょう。」','「……りょうしゅうしょ？」\n老婆はしばらく黙り込んだ。\n「……10万コインで結構です。」'];h=`<small>駅前の露店　来店${D.visits+1}回目</small>${scene(granny())}${dialog(lines[shopStage],'老婆')}${shopStage>=2?`<div class="panel center"><small>黒いきおく石</small>${shopStage>=4?`<div class="oldprice">${coins(shopStage===4?666666:300000)}</div>`:''}<div class="price">${coins(blackPrice)}</div></div>`:''}${btn(shopStage>=2?'黒い石を購入する　'+coins(blackPrice):'普通に石を買う　'+coins(price),`buy(${shopStage>=2},${shopStage>=2?blackPrice:price})`,'primary')}${shopStage<5&&D.visits>=1?btn(shopQ[shopStage],'haggle()'):''}${shopStage>=2?btn('普通の石を買う　'+coins(price),`buy(false,${price})`,'sub'):''}${shopStage===0?btn('もう石は買わない','quit()','sub'):''}`;break}
@@ -846,7 +881,7 @@ case'result':{let k=S.end;let texts={now:'この子がどこから来たのか�
 case'notebook':{let q=questions();h=`<h2>きおく帳</h2><p>${D.known.length} / 19　残り ${19-D.known.length}</p>${presentPanel()}${['はじまりの記憶','前の人生',D.p.mode==='self'?'これからのこと':'あなたを選んだ理由'].map((n,c)=>`<div class="panel"><h3>${n}</h3>${q.map((x,i)=>x[3]===c?`<div class="entry">${D.known.includes(i)?`<small>${esc(x[0])}</small><br>${esc(memoryText(i,x[1]))}`:'<span class="muted">？？？？？</span>'}</div>`:'').join('')}</div>`).join('')}${oddPanel()}<div class="panel">${lifeReveal()}</div>${btn('戻る','back()')}`;break}
 case'collection':h=`<h2>称号</h2><div class="panel">${Object.entries(awards).map(([k,v])=>`<div class="entry">${D.awards.includes(k)?`<b>${v[0]}</b><br><small>${v[1]}</small>`:'？？？？？'}</div>`).join('')}</div><h2>エンディング</h2><div class="panel">${Object.entries(endings).map(([k,v])=>`<div class="entry">${D.ends.includes(k)?v:'？？？？？'}</div>`).join('')}</div>${btn('戻る','back()')}`;break;
 case'quit':h=`<div class="ending"><small>ENDING</small><h2>石のいらない日々</h2>明日も、きっと泣くだろう。\n何を考えているのか、わからないこともあるだろう。\n\nそれでも、あなたはそばにいる。</div>${btn('タイトルへ',"go('title')")}${btn('やっぱり露店へ行く','shop()','sub')}`;break;
-case'settings':h=`<h2>設定</h2><div class="panel">α0.8.4 ／ ${trial04===null?'セーブはブラウザ内に保存。':'スマホ試遊中の進行は保存されません。'}<p>占術：数秘術（マスターナンバー保持）、太陽星座・平均月の交点（日本時間正午相当の近似計算）。出生時刻・場所は使用しません。境界日は実際の星座と異なる場合があります。九星気学は未実装です。</p><p>前世と親子の物語は創作です。日常会話も実際の好みや過去を判定するものではありません。α0.1・α0.2とは別のセーブです。</p></div>${D&&trial04===null?btn('セーブをJSONで書き出す','exportSave()')+btn('セーブデータを消去','resetSave()','danger'):''}${btn('戻る','back()')}`;break;
+case'settings':h=`<h2>設定</h2><div class="panel">α0.8.4 ／ セーブはブラウザ内の試遊専用領域に保存。<p>占術：数秘術（マスターナンバー保持）、太陽星座・平均月の交点（日本時間正午相当の近似計算）。出生時刻・場所は使用しません。境界日は実際の星座と異なる場合があります。九星気学は未実装です。</p><p>前世と親子の物語は創作です。日常会話も実際の好みや過去を判定するものではありません。α0.1・α0.2とは別のセーブです。</p></div>${D?btn('セーブをJSONで書き出す','exportSave()')+btn('セーブデータを消去','resetSave()','danger'):''}${btn('戻る','back()')}`;break;
 }app.innerHTML=h+(saveError?'<p class="warning">この環境ではセーブに失敗しました。画面を閉じると記録が失われる場合があります。</p>':'');updateBaby80();fitScreen();let newActions=screen==='play'&&S?.mode==='actions'?document.querySelector('.choices.actions'):null;if(newActions){newActions.scrollTop=oldScroll;if(tabHasOdd('actions')&&(!oldActions||oldContext!==(newActions.querySelector?.('.odd-context')?.textContent||'')))newActions.scrollTop=newActions.scrollHeight;}}
 function resume(){if(!D.intro){if(S){introStep=0;go('home')}else{introStep=0;go('intro')}}else if(S?.endingPending)go('closing');else if(S?.dreamPending&&!S.end){introStep=0;go('home');}else if(S?.end)go('result');else if(S?.morningPending)go('morning');else if(S?.black&&new Set(S.asked.filter(i=>i>=0&&i<19)).size>=19)go('blacklast');else if(S)go('play');else shop()}
 Object.assign(awards,{avoid:['見なかったことにする','今夜は電気をつけて寝ましょう。'],return:['連れ戻した人','どこに行っていたのかは、聞かないことにしましょう。']});Object.assign(endings,{return:'おかえり'});
@@ -2113,16 +2148,6 @@ function updateBaby80(){
 }
 
 if(S)S.shadowFlash=false;
-if(trial04==='play'||trial04==='boost'){
-  const p={mode:'child',horror:true,baby:'2025-04-15',mom:'',dad:'',name:'もも',gender:'女の子'};
-  D={p,profileVersion:2,menuVersion:16,known:[],darkKnown:[],awards:[],ends:[],visits:0,total:0,intro:true,session:null,last:null,book:false,dailyKnown:[]};
-  P=profile(p);
-  buy(false,100);
-  go('play');
-  if(trial04==='boost'){
-    S.mood=30;
-    startRescue();
-  }
-}else render();
+render();
 
 </script></body></html>

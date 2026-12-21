@@ -1,5 +1,5 @@
-// 確認室14の台本を読み、出生届の上に試遊用の導入だけを表示する。
-const opening02 = (() => {
+// 確認室14の台本を読み、出生届の上に導入を表示し、最終操作で初夜を確定する。
+const opening05 = (() => {
   const root = 'assets/baby-talk/opening/'
   const names = {child:'大切なわが子', self:'小さな頃の自分', other:'まだ見ぬ誰か'}
   const roles = {'あなた':'player', '赤ちゃん':'baby', '老婆':'vendor'}
@@ -27,7 +27,7 @@ const opening02 = (() => {
   const panel = find('.op-panel'), art = find('.op-art')
   const label = find('.op-label'), text = find('.op-text')
   const back = find('button'), next = find('.primary')
-  let routes, cuts, birth, index, lastAction, loading = false
+  let routes, cuts, draft, birth, index, lastAction, loading = false
 
   function stopVideo(){
     const video = art.querySelector('video')
@@ -98,16 +98,6 @@ const opening02 = (() => {
   }
 
   function render(image){
-    if(index === cuts.length){
-      stopVideo()
-      find('.op-progress span:last-child').textContent = ''
-      label.hidden = true
-      panel.classList.remove('offer')
-      text.textContent = 'オープニング終了。今回の試遊はここまでです。'
-      back.textContent = '別のルート'
-      next.textContent = 'タイトルへ戻る'
-      return
-    }
     const cut = cuts[index]
     find('.op-progress span:last-child').textContent = (index+1)+' / '+cuts.length
     panel.classList.toggle('offer',cut.offerFixedFrame)
@@ -136,6 +126,7 @@ const opening02 = (() => {
   }
 
   function close(){
+    draft = null
     pending = null
     images.clear()
     stopVideo()
@@ -148,14 +139,18 @@ const opening02 = (() => {
     const now = performance.now()
     if(now-lastAction < 180) return
     lastAction = now
-    if(index === cuts.length){
-      close()
-      go(delta < 0 ? 'who' : 'title')
-      return
-    }
-    if(pending && delta>0) return
+    if(!dialog.open || !draft || (pending && delta>0)) return
     const target = index + delta
     if(target < 0) return close()
+    if(target === cuts.length){
+      if(!commitOpening05(draft,cuts)){
+        find('.op-progress span:last-child').textContent = '保存できませんでした。再試行してください。'
+        return
+      }
+      close()
+      go('play')
+      return
+    }
     const request = pending = {}
     try {
       // Commit the image, text and cursor together. Late decodes after
@@ -189,6 +184,7 @@ const opening02 = (() => {
       const first = await prepare(still(cuts[0]))
       if(!form.isConnected) return
       const [y,m,d] = profile.baby.split('-').map(Number)
+      draft = profile
       birth = y+'年'+m+'月'+d+'日'
       index = 0
       back.textContent = '戻る'
