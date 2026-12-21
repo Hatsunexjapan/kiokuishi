@@ -39,7 +39,11 @@ async function run(){
             const bottom=document.querySelector('.playfoot').getBoundingClientRect().bottom
             const clipped=[...document.querySelectorAll('.choices button,.tabs button,.playfoot button')].filter(b=>
               b.clientHeight<27 || b.scrollWidth>b.clientWidth+1 || b.scrollHeight>b.clientHeight+1)
-            return {width:scene.width,height:scene.height,count:buttons.length,
+            const controls=[...document.querySelectorAll('.choices button,.tabs button,.playfoot button')]
+            const hit=Math.min(...controls.map(b=>b.getBoundingClientRect().height))
+            const columns=buttons.filter(b=>b.offsetTop===buttons[0].offsetTop).length
+            const talk=document.querySelector('.dialog').getBoundingClientRect().height
+            return {hit,columns,talk,width:scene.width,height:scene.height,count:buttons.length,
               last:buttons.at(-1).getBoundingClientRect().bottom,menu:document.querySelector('.playfoot').getBoundingClientRect().top,
               clipped:clipped.map(b=>b.innerText),wide:root.scrollWidth,page:root.scrollHeight,
               gap:root.scrollHeight-bottom,bar:parseFloat(getComputedStyle(document.body).paddingBottom)}
@@ -50,6 +54,12 @@ async function run(){
             if(info.page>height) await p.screenshot({path:base+'-viewport.png'})
           }
           const where=state+' '+width+'x'+height+' '+tab
+          console.error(where,info.columns,info.hit,info.talk)
+          if(tab==='today'){
+            const twoColumns=height>=600 || (state!=='reply' && height>=560)
+            assert.equal(info.columns,twoColumns ? 2 : 3,where)
+          }
+          if(height>=667) assert(info.hit>=44,where)
           if(state==='max')assert.equal(info.count,[22,8,8,4][tabs.indexOf(tab)],where)
           assert.equal(info.width,Math.min(width,480)-16,where)
           assert(Math.abs(info.height-info.width*9/16)<0.1,where+JSON.stringify(info))
